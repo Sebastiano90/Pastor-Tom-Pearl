@@ -3,20 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>Ultrasonido e Instrumentación Virtual</title>
+  <meta name="theme-color" content="#161616">
+  <title>Ultrasonido</title>
   <style>
     :root {
       color-scheme: dark;
-      font-family: Inter, "Segoe UI", Arial, sans-serif;
-      background: #101827;
-      color: #eef4ff;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #161616;
+      color: #f2f2f2;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
-      --muted: #aab8cc;
-      --line: rgba(192, 211, 240, 0.14);
-      --accent: #61d5c2;
     }
 
     * {
@@ -24,202 +21,101 @@
     }
 
     body {
-      min-width: 320px;
+      min-width: 280px;
       min-height: 100vh;
+      min-height: 100svh;
       margin: 0;
-      background:
-        radial-gradient(ellipse at 12% 0%, rgba(35, 91, 126, 0.34), transparent 42rem),
-        radial-gradient(ellipse at 100% 100%, rgba(25, 99, 91, 0.18), transparent 36rem),
-        #101827;
+      background: #161616;
     }
 
     main {
-      width: min(100% - 40px, 1040px);
+      display: grid;
+      width: min(100% - 32px, 760px);
+      min-height: 100vh;
+      min-height: 100svh;
+      grid-template-rows: auto 1fr;
+      align-content: center;
+      gap: 28px;
       margin: 0 auto;
-      padding: 72px 0 40px;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      margin: 0 0 18px;
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
-    }
-
-    .eyebrow::before {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 16px rgba(97, 213, 194, 0.8);
-      content: "";
+      padding: 48px 0;
     }
 
     h1 {
-      max-width: 760px;
       margin: 0;
-      font-size: clamp(2.2rem, 6vw, 4.25rem);
-      letter-spacing: -0.055em;
-      line-height: 1.04;
-    }
-
-    .intro {
-      max-width: 650px;
-      margin: 20px 0 42px;
-      color: var(--muted);
-      font-size: clamp(1rem, 2vw, 1.15rem);
-      line-height: 1.7;
-    }
-
-    .section-heading {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    h2 {
-      margin: 0;
-      font-size: 1rem;
+      color: #eeeeee;
+      font-size: clamp(1.5rem, 4vw, 2rem);
       font-weight: 600;
+      letter-spacing: -0.035em;
     }
 
-    .count {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .projects {
+    nav {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
+      align-content: start;
+      gap: 16px;
     }
 
-    .project {
+    .menu-link {
       display: flex;
-      min-height: 300px;
-      flex-direction: column;
-      align-items: flex-start;
-      padding: 26px;
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      background: linear-gradient(145deg, rgba(33, 48, 69, 0.94), rgba(22, 33, 49, 0.94));
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.16);
-      transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
-    }
-
-    .project:hover {
-      transform: translateY(-3px);
-      border-color: rgba(97, 213, 194, 0.55);
-      background: linear-gradient(145deg, rgba(39, 61, 82, 0.98), rgba(22, 40, 54, 0.98));
-    }
-
-    .project-icon {
-      display: grid;
-      width: 52px;
-      height: 52px;
-      place-items: center;
-      margin-bottom: 22px;
-      border: 1px solid rgba(97, 213, 194, 0.25);
-      border-radius: 15px;
-      background: rgba(97, 213, 194, 0.1);
-      color: var(--accent);
-    }
-
-    .project-icon svg {
-      width: 27px;
-      height: 27px;
-    }
-
-    .project-label {
-      margin: 0 0 9px;
-      color: var(--accent);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    .project h3 {
-      margin: 0;
-      font-size: 1.35rem;
-      letter-spacing: -0.025em;
-      line-height: 1.3;
-    }
-
-    .project p:not(.project-label) {
-      margin: 12px 0 24px;
-      color: var(--muted);
-      line-height: 1.65;
-    }
-
-    .open-link {
-      display: inline-flex;
+      min-height: 150px;
       align-items: center;
-      gap: 9px;
-      margin-top: auto;
-      padding: 11px 15px;
-      border: 1px solid rgba(97, 213, 194, 0.36);
-      border-radius: 10px;
-      color: #dffff9;
-      font-size: 0.92rem;
-      font-weight: 650;
+      justify-content: center;
+      padding: 24px;
+      border: 1px solid #353535;
+      border-radius: 18px;
+      background: #202020;
+      color: #eeeeee;
+      font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
       text-decoration: none;
-      transition: background 160ms ease, border-color 160ms ease;
+      transition: background-color 140ms ease, border-color 140ms ease;
     }
 
-    .open-link:hover {
-      border-color: var(--accent);
-      background: rgba(97, 213, 194, 0.12);
+    .menu-link:hover {
+      border-color: #53766f;
+      background: #272a29;
     }
 
-    .open-link:focus-visible {
-      outline: 3px solid var(--accent);
+    .menu-link:focus-visible {
+      outline: 3px solid #80b8ac;
       outline-offset: 3px;
     }
 
-    .open-link svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    footer {
-      margin-top: 32px;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-      color: #8595aa;
-      font-size: 0.85rem;
-    }
-
-    @media (max-width: 680px) {
+    @media (max-width: 560px) and (orientation: portrait) {
       main {
-        width: min(100% - 28px, 500px);
-        padding-top: 44px;
+        width: min(100% - 28px, 420px);
+        gap: 22px;
+        padding: 32px 0;
       }
 
-      .intro {
-        margin-bottom: 30px;
-      }
-
-      .projects {
+      nav {
         grid-template-columns: 1fr;
+        gap: 12px;
       }
 
-      .project {
-        min-height: 270px;
-        padding: 22px;
+      .menu-link {
+        min-height: 112px;
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      main {
+        min-height: 100vh;
+        min-height: 100svh;
+        gap: 16px;
+        padding: 20px 0;
+      }
+
+      .menu-link {
+        min-height: 104px;
+        padding: 16px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
-        scroll-behavior: auto !important;
         transition-duration: 0.01ms !important;
       }
     }
@@ -227,68 +123,15 @@
 </head>
 <body>
   <main>
-    <header>
-      <p class="eyebrow">Instrumentación virtual</p>
-      <h1>Ultrasonido biomédico</h1>
-      <p class="intro">
-        Menú principal de los recursos interactivos del sistema.
-        Elige una visualización para explorar el circuito o simular las señales acústicas.
-      </p>
-    </header>
-
-    <section aria-labelledby="resources-title">
-      <div class="section-heading">
-        <h2 id="resources-title">Recursos disponibles</h2>
-        <span class="count">2 páginas</span>
-      </div>
-
-      <div class="projects">
-        <article class="project">
-          <div class="project-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 5h5v5H4zM15 5h5v5h-5zM9 7.5h6M6.5 10v4m11-4v4M4 14h5v5H4zM15 14h5v5h-5zM9 16.5h6"/>
-            </svg>
-          </div>
-          <p class="project-label">Diseño electrónico</p>
-          <h3>Esquemático Pitch-Catch</h3>
-          <p>
-            Explora las etapas de transmisión, amplificación de recepción y acondicionamiento
-            de señal para el ESP32. Selecciona componentes y puntos de prueba.
-          </p>
-          <a class="open-link" href="./DIAGRAMA%20DE%20ULTRASONIDO%20INSTRUMENTACION%20BIOMEDICA.html">
-            Abrir esquemático
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h13M13 6l6 6-6 6"/>
-            </svg>
-          </a>
-        </article>
-
-        <article class="project">
-          <div class="project-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 12h3l2-6 4 12 3-9 2 3h4"/>
-              <path d="M4 4v16M20 4v16"/>
-            </svg>
-          </div>
-          <p class="project-label">Simulación acústica</p>
-          <h3>Panel frontal · Modos A y B</h3>
-          <p>
-            Ajusta el medio, la profundidad de las interfaces y el umbral. Observa los ecos,
-            el tiempo de vuelo y las representaciones del phantom.
-          </p>
-          <a class="open-link" href="./interactive_visual_im_f48163a7da9a5c89.html">
-            Abrir simulador
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h13M13 6l6 6-6 6"/>
-            </svg>
-          </a>
-        </article>
-      </div>
-    </section>
-
-    <footer>
-      Ultrasonido · Instrumentación virtual
-    </footer>
+    <h1>Ultrasonido</h1>
+    <nav aria-label="Páginas de ultrasonido">
+      <a class="menu-link" href="./htmls-ultrasonido-instrumentacionvirtual/DIAGRAMA%20DE%20ULTRASONIDO%20INSTRUMENTACION%20BIOMEDICA.html">
+        Diagrama circuito
+      </a>
+      <a class="menu-link" href="./htmls-ultrasonido-instrumentacionvirtual/interactive_visual_im_f48163a7da9a5c89.html">
+        Simulador ultrasónico
+      </a>
+    </nav>
   </main>
 </body>
 </html>
