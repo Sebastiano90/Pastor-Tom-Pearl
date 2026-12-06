@@ -2292,7 +2292,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
   <!-- Hoja esquemática IEEE/IEC -->
   <div class="schematic-card">
     <div class="schematic-viewport" id="schematic-zone">
-      <svg id="schematic-svg" viewBox="0 0 1160 560" role="img" aria-label="Diagrama esquemático electrónico del ecógrafo Modo A con JSN-SR04T, TL082 y ESP32">
+      <svg id="schematic-svg" viewBox="0 0 1280 560" role="img" aria-label="Diagrama esquemático electrónico del ecógrafo Modo A con JSN-SR04T, TL082 y ESP32">
         <defs>
           <marker id="lumi-caret" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
             <path d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke="var(--on-surface)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2310,7 +2310,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           <rect x="364" y="16" width="436" height="528" rx="24" class="zone-box" data-zone="amp_tl082"/>
           <text x="380" y="40" class="zone-title">ETAPA 2 · FILTRO Y GANANCIA TL082 (±12 V)</text>
 
-          <rect x="816" y="16" width="328" height="528" rx="24" class="zone-box" data-zone="env_esp32"/>
+          <rect x="816" y="16" width="448" height="528" rx="24" class="zone-box" data-zone="env_esp32"/>
           <text x="832" y="40" class="zone-title">ETAPA 3 · ENVOLVENTE Y ESP32</text>
         </g>
 
@@ -2406,7 +2406,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           <path d="M 852 232 L 872 232" class="wire" data-net="NET_RECT_OUT" data-stage="env_esp32"/>
           <path d="M 928 232 L 1004 232" class="wire" data-net="NET_ENV_TP4" data-stage="env_esp32"/>
 
-          <!-- Ramas en paralelo a GND desde TP4 (x=952, 984, 1004): C2, R6 y DZ1 (Zener 3.3V) -->
+          <!-- Ramas en paralelo a GND desde TP4 (x=952, 984, 1032): C2, R6 y DZ1 (Zener 3.3V) -->
           <circle cx="952" cy="232" r="3.5" class="junction-dot" data-net="NET_ENV_TP4"/>
           <path d="M 952 232 L 952 276" class="wire" data-net="NET_ENV_TP4" data-stage="env_esp32"/>
           <path d="M 952 296 L 952 356" class="wire" data-net="NET_GND" data-stage="env_esp32"/>
@@ -2416,11 +2416,11 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           <path d="M 984 324 L 984 356" class="wire" data-net="NET_GND" data-stage="env_esp32"/>
 
           <circle cx="1004" cy="232" r="3.5" class="junction-dot" data-net="NET_ENV_TP4"/>
-          <path d="M 1004 232 L 1004 276" class="wire" data-net="NET_ENV_TP4" data-stage="env_esp32"/>
-          <path d="M 1004 308 L 1004 356" class="wire" data-net="NET_GND" data-stage="env_esp32"/>
+          <path d="M 1004 232 L 1032 232 L 1032 276" class="wire" data-net="NET_ENV_TP4" data-stage="env_esp32"/>
+          <path d="M 1032 308 L 1032 356" class="wire" data-net="NET_GND" data-stage="env_esp32"/>
 
           <!-- Barra común GND Etapa 3 -->
-          <path d="M 940 356 L 1016 356" class="wire" data-net="NET_GND" data-stage="env_esp32"/>
+          <path d="M 940 356 L 1044 356" class="wire" data-net="NET_GND" data-stage="env_esp32"/>
           <path d="M 984 356 L 984 376" class="wire" data-net="NET_GND" data-stage="env_esp32"/>
           <g data-net="NET_GND" data-stage="env_esp32">
             <line x1="972" y1="376" x2="996" y2="376" class="wire"/>
@@ -2429,18 +2429,18 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           </g>
 
           <!-- Entrada ADC ESP32 GPIO34 desde TP4 -->
-          <path d="M 1004 232 L 1036 232" class="wire" data-net="NET_ENV_TP4" data-stage="env_esp32" marker-end="url(#lumi-caret)" fill="none" />
+          <path d="M 1004 232 L 1140 232" class="wire" data-net="NET_ENV_TP4" data-stage="env_esp32" marker-end="url(#lumi-caret)" fill="none" />
 
-          <!-- Línea de Disparo TRIG desde ESP32 GPIO25 (1036, 464) -> TP1 -> MOD1 TRIG (148, 244) por canal inferior limpio y=496 -->
-          <path d="M 1036 464 L 116 464 L 116 244 L 148 244" class="wire" data-net="NET_TRIG" data-stage="all" marker-end="url(#lumi-caret)" fill="none" />
+          <!-- Línea de Disparo TRIG desde ESP32 GPIO25 (1140, 464) -> TP1 -> MOD1 TRIG (148, 244) por canal inferior limpio y=496 -->
+          <path d="M 1140 464 L 116 464 L 116 244 L 148 244" class="wire" data-net="NET_TRIG" data-stage="all" marker-end="url(#lumi-caret)" fill="none" />
           <circle cx="244" cy="464" r="3.5" class="junction-dot" data-net="NET_TRIG"/>
 
           <!-- GND común del ESP32 -->
-          <path d="M 1084 488 L 1084 512" class="wire" data-net="NET_GND" data-stage="env_esp32"/>
+          <path d="M 1188 488 L 1188 512" class="wire" data-net="NET_GND" data-stage="env_esp32"/>
           <g data-net="NET_GND" data-stage="env_esp32">
-            <line x1="1072" y1="512" x2="1096" y2="512" class="wire"/>
-            <line x1="1077" y1="518" x2="1091" y2="518" class="wire"/>
-            <line x1="1082" y1="524" x2="1086" y2="524" class="wire"/>
+            <line x1="1176" y1="512" x2="1200" y2="512" class="wire"/>
+            <line x1="1181" y1="518" x2="1195" y2="518" class="wire"/>
+            <line x1="1186" y1="524" x2="1190" y2="524" class="wire"/>
           </g>
         </g>
 
@@ -2597,7 +2597,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           </g>
 
           <!-- DZ1: Diodo Zener 1N4728A (3.3 V) -->
-          <g class="comp-group" tabindex="0" role="button" aria-label="DZ1 Diodo Zener 1N4728A de 3.3 voltios" data-comp="DZ1" data-stage="env_esp32">
+          <g class="comp-group" transform="translate(28 0)" tabindex="0" role="button" aria-label="DZ1 Diodo Zener 1N4728A de 3.3 voltios" data-comp="DZ1" data-stage="env_esp32">
             <rect x="992" y="272" width="32" height="40" rx="8" class="comp-hit"/>
             <polygon points="996,302 1012,302 1004,282" class="comp-fill-symbol"/>
             <polyline points="994,278 998,282 1010,282 1014,286" class="comp-symbol"/>
@@ -2607,7 +2607,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           </g>
 
           <!-- ESP32: Microcontrolador ESP32 DevKit + USB LabVIEW -->
-          <g class="comp-group" tabindex="0" role="button" aria-label="ESP32 Microcontrolador DevKit hacia LabVIEW" data-comp="ESP32" data-stage="env_esp32">
+          <g class="comp-group" transform="translate(104 0)" tabindex="0" role="button" aria-label="ESP32 Microcontrolador DevKit hacia LabVIEW" data-comp="ESP32" data-stage="env_esp32">
             <rect x="1036" y="196" width="96" height="292" rx="16" class="comp-outline"/>
             <text x="1084" y="220" text-anchor="middle" class="lbl-desig">ESP32</text>
             <text x="1084" y="236" text-anchor="middle" class="lbl-val">DevKit</text>
