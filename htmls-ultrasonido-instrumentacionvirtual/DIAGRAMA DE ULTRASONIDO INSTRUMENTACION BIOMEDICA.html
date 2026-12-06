@@ -1898,238 +1898,302 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Esquemático Ultrasonido Pitch-Catch 1 MHz (±12V / ESP32)</title>
+  <title>Esquemático Ecógrafo Modo A — JSN-SR04T + TL082 + ESP32</title>
   <style>
-    .widget-container {
-      width: 100%;
-      max-width: 708px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      padding-inline: 0;
-      overflow-x: hidden;
-    }
-
     html, body {
       min-height: 100%;
       overflow-x: hidden;
       overflow-y: auto;
     }
 
-    .stage-toolbar {
+    .widget-container {
+      width: 100%;
+      max-width: 708px;
+      margin: 0 auto;
+      padding-inline: 0;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .schematic-sheet {
+      background: var(--surface-bright);
+      border-radius: var(--r-container, 40px);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sheet-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-inline: 8px;
+    }
+
+    .sheet-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sheet-eyebrow {
+      font-family: var(--ff-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    .stage-tabs {
       display: flex;
       flex-wrap: nowrap;
       gap: 8px;
-      align-items: center;
-      justify-content: flex-start;
+      padding-inline: 4px;
       overflow-x: auto;
       padding-bottom: 6px;
       scrollbar-width: thin;
       scrollbar-color: var(--lumi-scrollbar-thumb, rgba(0, 0, 0, 0.35)) transparent;
     }
 
-    .stage-toolbar > button {
+    .stage-tabs > button {
       flex: 0 0 auto;
     }
 
-    .schematic-card {
-      background: var(--surface-bright);
-      border-radius: 40px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .schematic-viewport {
+    .svg-frame {
       position: relative;
       width: 100%;
+      background: var(--surface);
+      border-radius: 24px;
       overflow-x: auto;
       overflow-y: hidden;
-      border-radius: 24px;
-      background: var(--surface);
+      padding-block: 8px;
       scrollbar-width: thin;
       scrollbar-color: var(--lumi-scrollbar-thumb, rgba(0, 0, 0, 0.35)) transparent;
+      touch-action: pan-x pan-y;
     }
 
-    #schematic-svg {
+    svg#circuit-svg {
       width: 100%;
       min-width: 1000px;
+      max-width: none;
       height: auto;
       display: block;
-      transition: opacity 0.25s ease;
-    }
-
-    /* SVG Schematic Typography & Precision Linework */
-    svg text {
-      stroke: none;
-      paint-order: fill;
+      margin: 0 auto;
       user-select: none;
     }
 
-    .sch-wire {
-      fill: none;
-      stroke: var(--on-surface);
-      stroke-width: 1.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+    svg#circuit-svg text {
+      stroke: none;
+      paint-order: fill;
     }
 
-    .sch-wire-rail {
-      fill: none;
-      stroke: var(--on-surface-variant);
-      stroke-width: 1.3;
-      stroke-dasharray: 4 3;
-      stroke-linecap: round;
-      transition: stroke 0.2s ease, opacity 0.2s ease;
-    }
-
-    .sch-wire.is-highlighted,
-    .sch-wire-rail.is-highlighted {
-      stroke: var(--primary);
-      stroke-width: 2.6;
-      stroke-dasharray: none;
-    }
-
-    .sch-wire.is-dimmed,
-    .sch-wire-rail.is-dimmed {
-      opacity: 0.25;
-    }
-
-    .sch-zone-box {
+    .stage-zone-bg {
       fill: var(--surface-dim);
-      fill-opacity: 0.55;
+      fill-opacity: 0.45;
       stroke: var(--stroke-default);
       stroke-width: 1;
       stroke-dasharray: 4 4;
-      rx: 20px;
+      transition: opacity 250ms ease, stroke 250ms ease;
     }
 
-    .sch-zone-title {
-      font-family: var(--ff-sans);
-      font-size: 13px;
-      font-weight: 500;
+    .stage-zone-bg.is-dimmed {
+      opacity: 0.22;
+    }
+
+    .stage-zone-bg.is-focused {
+      stroke: var(--primary);
+      fill-opacity: 0.7;
+    }
+
+    .stage-title-text {
+      font-family: var(--ff-mono);
+      font-size: 12px;
       fill: var(--on-surface-variant);
     }
 
-    .sch-sym-body {
-      fill: var(--surface-bright);
-      stroke: var(--on-surface);
-      stroke-width: 1.6;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      transition: stroke 0.2s ease, fill 0.2s ease;
-    }
-
-    .sch-sym-line {
+    .wire-net {
       fill: none;
       stroke: var(--on-surface);
-      stroke-width: 1.6;
+      stroke-width: 1.4;
       stroke-linecap: round;
       stroke-linejoin: round;
-      transition: stroke 0.2s ease;
+      transition: stroke 200ms ease, stroke-width 200ms ease, opacity 200ms ease;
     }
 
-    .sch-sym-fill {
+    .wire-net.power-rail {
+      stroke: var(--chart-1);
+    }
+
+    .wire-net.neg-rail {
+      stroke: var(--chart-9);
+    }
+
+    .wire-net.gnd-wire {
+      stroke: var(--on-surface-variant);
+    }
+
+    .wire-net.is-dimmed {
+      opacity: 0.2;
+    }
+
+    .wire-net.is-highlighted {
+      stroke: var(--primary);
+      stroke-width: 2.6;
+      opacity: 1;
+    }
+
+    .junction-dot {
       fill: var(--on-surface);
-      stroke: none;
-      transition: fill 0.2s ease;
+      transition: opacity 200ms ease, fill 200ms ease;
     }
 
-    .sch-des {
-      font-family: var(--ff-mono);
-      font-size: 12px;
-      font-weight: 500;
-      fill: var(--on-surface);
+    .junction-dot.is-dimmed {
+      opacity: 0.2;
     }
 
-    .sch-val {
-      font-family: var(--ff-mono);
-      font-size: 12px;
-      fill: var(--on-surface-variant);
+    .junction-dot.is-highlighted {
+      fill: var(--primary);
     }
 
-    .sch-pin {
-      font-family: var(--ff-mono);
-      font-size: 12px;
-      fill: var(--on-surface-variant);
-    }
-
-    .sch-rail-lbl {
-      font-family: var(--ff-mono);
-      font-size: 12px;
-      font-weight: 500;
-      fill: var(--on-surface);
-    }
-
-    .sch-node-dot {
-      fill: var(--on-surface);
-    }
-
-    .comp-group {
+    .comp-node {
       cursor: pointer;
+      transition: opacity 200ms ease;
+    }
+
+    .comp-node.is-dimmed {
+      opacity: 0.22;
     }
 
     .comp-hit {
       fill: transparent;
-      stroke: transparent;
+      stroke: none;
+    }
+
+    .comp-outline {
+      fill: var(--surface-bright);
+      stroke: var(--on-surface);
       stroke-width: 1.5;
-      rx: 10px;
-      transition: fill 0.18s ease, stroke 0.18s ease;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 180ms ease, fill 180ms ease;
     }
 
-    .comp-group:hover .comp-hit {
-      fill: var(--on-surface-low);
+    .comp-symbol-stroke {
+      fill: none;
+      stroke: var(--on-surface);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 180ms ease;
     }
 
-    .comp-group.is-selected .comp-hit {
+    .comp-symbol-fill {
+      fill: var(--on-surface);
+      stroke: none;
+      transition: fill 180ms ease;
+    }
+
+    .comp-node:hover .comp-outline,
+    .comp-node:focus-visible .comp-outline {
+      stroke: var(--primary);
       fill: var(--accent-container);
-      fill-opacity: 0.45;
+    }
+
+    .comp-node:hover .comp-symbol-stroke,
+    .comp-node:focus-visible .comp-symbol-stroke {
       stroke: var(--primary);
     }
 
-    .comp-group.is-selected .sch-sym-body,
-    .comp-group.is-selected .sch-sym-line {
+    .comp-node.is-selected .comp-outline {
       stroke: var(--primary);
+      stroke-width: 2.2;
+      fill: var(--accent-container);
     }
 
-    .tp-group {
+    .comp-node.is-selected .comp-symbol-stroke {
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+
+    .comp-node.is-selected .comp-symbol-fill {
+      fill: var(--primary);
+    }
+
+    .comp-node:focus-visible {
+      outline: none;
+    }
+
+    .desig-label {
+      font-family: var(--ff-sans);
+      font-size: 12px;
+      fill: var(--on-surface);
+    }
+
+    .val-label {
+      font-family: var(--ff-mono);
+      font-size: 12px;
+      fill: var(--on-surface-variant);
+    }
+
+    .pin-label {
+      font-family: var(--ff-mono);
+      font-size: 12px;
+      fill: var(--on-surface-variant);
+    }
+
+    .rail-label {
+      font-family: var(--ff-mono);
+      font-size: 12px;
+      fill: var(--on-surface);
+    }
+
+    .tp-badge {
       cursor: pointer;
+      transition: opacity 200ms ease;
+    }
+
+    .tp-badge.is-dimmed {
+      opacity: 0.25;
     }
 
     .tp-circle {
       fill: var(--surface-bright);
-      stroke: var(--on-surface);
-      stroke-width: 1.5;
-      transition: fill 0.18s ease, stroke 0.18s ease;
-    }
-
-    .tp-group:hover .tp-circle {
-      fill: var(--surface-dim);
-    }
-
-    .tp-group.is-selected .tp-circle {
-      fill: var(--accent-container);
-      stroke: var(--primary);
-      stroke-width: 2;
+      stroke: var(--chart-3);
+      stroke-width: 1.6;
+      transition: fill 180ms ease, stroke 180ms ease;
     }
 
     .tp-text {
       font-family: var(--ff-mono);
       font-size: 12px;
-      font-weight: 500;
       fill: var(--on-surface);
-      text-anchor: middle;
-      dominant-baseline: central;
     }
 
-    /* Engineering Inspector Panel */
-    .inspector-deck {
+    .tp-badge:hover .tp-circle,
+    .tp-badge.is-selected .tp-circle {
+      fill: var(--accent-container);
+      stroke: var(--primary);
+      stroke-width: 2.2;
+    }
+
+    .tp-badge:focus-visible {
+      outline: none;
+    }
+
+    .tp-badge:focus-visible .tp-circle {
+      stroke: var(--primary);
+      stroke-width: 2.2;
+    }
+
+    .inspector-card {
       background: var(--surface-dim);
-      border-radius: 28px;
-      padding: 20px;
+      border-radius: 24px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -2138,27 +2202,35 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     .inspector-top {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .inspector-title-group {
+    .inspector-id-row {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
 
     .inspector-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 10px;
-      border-radius: 999px;
-      background: var(--surface-bright);
+      background: var(--accent-container);
       color: var(--on-surface);
+      border: 1px solid var(--primary);
+      border-radius: var(--r-full, 999px);
+      padding: 3px 12px;
       font-family: var(--ff-mono);
       font-size: 13px;
+    }
+
+    .inspector-stage-tag {
+      background: var(--surface-bright);
+      color: var(--on-surface-variant);
+      border-radius: var(--r-full, 999px);
+      padding: 3px 10px;
+      font-family: var(--ff-mono);
+      font-size: 12px;
     }
 
     .inspector-grid {
@@ -2167,56 +2239,107 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       gap: 12px;
     }
 
-    .inspector-cell {
-      background: var(--surface-bright);
-      border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .inspector-tip {
-      background: var(--surface-bright);
-      border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .tp-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      padding-top: 4px;
-    }
-
     @media (max-width: 820px) {
       .inspector-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 560px) {
-      .inspector-grid {
-        grid-template-columns: 1fr;
-      }
-      .schematic-card {
-        border-radius: 28px;
-        padding: 12px;
-      }
+    .inspector-cell {
+      background: var(--surface-bright);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
 
-    @media (max-height: 520px) and (orientation: landscape) {
-      .schematic-card {
-        gap: 8px;
-      }
-      .inspector-deck {
+    .inspector-cell-label {
+      font-family: var(--ff-mono);
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    .inspector-cell-value {
+      font-family: var(--ff-mono);
+      font-size: 13px;
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+
+    .inspector-desc-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scope-strip {
+      background: var(--surface-bright);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-inline: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--on-surface-low);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--ff-mono);
+      font-size: 12px;
+      color: var(--on-surface-variant);
+    }
+
+    .legend-swatch {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--on-surface);
+    }
+
+    .legend-swatch.pos {
+      background: var(--chart-1);
+    }
+
+    .legend-swatch.neg {
+      background: var(--chart-9);
+    }
+
+    .legend-swatch.tp {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 1.6px solid var(--chart-3);
+      background: var(--surface-bright);
+    }
+
+    @media (max-width: 560px) {
+      .schematic-sheet {
         padding: 14px;
-        gap: 8px;
+        border-radius: 28px;
+      }
+      .inspector-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -2267,1046 +2390,781 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 </head>
 <body>
   <div class="widget-container">
-    <!-- Stage Filter Controls -->
-    <div class="stage-toolbar" role="tablist" aria-label="Etapas del circuito ultrasónico">
-      <button type="button" class="lumi-chip is-active" role="tab" aria-selected="true" tabindex="0" data-stage="all">Circuito Completo</button>
-      <button type="button" class="lumi-chip" role="tab" aria-selected="false" tabindex="-1" data-stage="tx">1. Driver Tx (±12V)</button>
-      <button type="button" class="lumi-chip" role="tab" aria-selected="false" tabindex="-1" data-stage="rx_amp">2. Amplificador Rx (60 dB)</button>
-      <button type="button" class="lumi-chip" role="tab" aria-selected="false" tabindex="-1" data-stage="envelope">3. Envolvente y ESP32</button>
-    </div>
+    <section class="schematic-sheet" aria-label="Diagrama esquemático electrónico del ecógrafo Modo A">
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <span class="sheet-eyebrow">Esquemático IEEE/IEC · Hoja 1 de 1 · Modo A Ultrasónico</span>
+          <h2 class="lumi-headline-m" style="margin: 0;">Ecógrafo JSN-SR04T Modificado, TL082 (±12 V) y ESP32</h2>
+        </div>
+      </div>
 
-    <!-- Main Schematic Sheet -->
-    <div class="schematic-card">
-      <div class="schematic-viewport">
-        <svg id="schematic-svg" viewBox="0 0 1320 620" role="img" aria-label="Diagrama esquemático electrónico IEEE/IEC para sistema de ultrasonido Pitch-Catch de 1 MHz con ESP32">
-          <!-- Stage Background Zones -->
-          <g id="layer-zones">
-            <rect class="sch-zone-box" x="16" y="16" width="464" height="540" />
-            <text class="sch-zone-title" x="32" y="38">ETAPA 1: DRIVER DE TRANSMISIÓN BIPOLAR (±12 V DC)</text>
+      <div class="stage-tabs" role="tablist" aria-label="Filtrar etapa del circuito">
+        <button type="button" class="lumi-chip is-active" role="tab" aria-selected="true" tabindex="0" data-stage="all">Circuito Completo</button>
+        <button type="button" class="lumi-chip" role="tab" aria-selected="false" tabindex="-1" data-stage="jsn_probe">1. Sonda JSN-SR04T</button>
+        <button type="button" class="lumi-chip" role="tab" aria-selected="false" tabindex="-1" data-stage="amp_tl082">2. Amplificador TL082 (±12V)</button>
+        <button type="button" class="lumi-chip" role="tab" aria-selected="false" tabindex="-1" data-stage="env_esp32">3. Envolvente y ESP32</button>
+      </div>
 
-            <rect class="sch-zone-box" x="496" y="16" width="448" height="540" />
-            <text class="sch-zone-title" x="512" y="38">ETAPA 2: ACOPLAMIENTO Y AMPLIFICADOR Rx (60 dB)</text>
+      <div class="svg-frame" id="svg-zone">
+        <svg id="circuit-svg" viewBox="0 0 668 410" role="img" aria-label="Diagrama esquemático interactivo de tres etapas: sonda JSN-SR04T, filtro y amplificador TL082 a ±12V, y detector de envolvente hacia ESP32 y LabVIEW">
+          <defs>
+            <marker id="lumi-caret" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+              <path d="M 3 1.5 L 7.5 5 L 3 8.5" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+            </marker>
+            <marker id="lumi-caret-primary" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+              <path d="M 3 1.5 L 7.5 5 L 3 8.5" fill="none" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </marker>
+          </defs>
 
-            <rect class="sch-zone-box" x="960" y="16" width="344" height="540" />
-            <text class="sch-zone-title" x="976" y="38">ETAPA 3: ENVOLVENTE Y ESP32 ADC</text>
+          <!-- ZONAS FUNCIONALES -->
+          <rect id="zone-jsn_probe" class="stage-zone-bg" x="10" y="14" width="182" height="382" rx="16" />
+          <text class="stage-title-text" x="101" y="32" text-anchor="middle">ETAPA 1 · SONDA MODIFICADA</text>
+
+          <rect id="zone-amp_tl082" class="stage-zone-bg" x="200" y="14" width="222" height="382" rx="16" />
+          <text class="stage-title-text" x="311" y="32" text-anchor="middle">ETAPA 2 · FILTRO Y GANANCIA ±12V</text>
+
+          <rect id="zone-env_esp32" class="stage-zone-bg" x="430" y="14" width="228" height="382" rx="16" />
+          <text class="stage-title-text" x="544" y="32" text-anchor="middle">ETAPA 3 · ENVOLVENTE Y ESP32</text>
+
+          <!-- CONEXIONES ELÉCTRICAS (NETS) -->
+          <!-- Coaxial PROBE1 -> MOD1 -->
+          <path data-net="net_coax" class="wire-net" d="M 54 114 L 84 114" />
+          <path data-net="net_coax" class="wire-net gnd-wire" d="M 54 126 L 84 126" />
+
+          <!-- +5V a MOD1 -->
+          <path data-net="net_5v" class="wire-net power-rail" d="M 118 68 L 118 86" />
+          <line class="comp-symbol-stroke" x1="108" y1="68" x2="128" y2="68" style="stroke: var(--chart-1);" />
+          <text class="rail-label" x="118" y="61" text-anchor="middle">+5V</text>
+
+          <!-- GND de MOD1 -->
+          <path data-net="net_gnd" class="wire-net gnd-wire" d="M 118 190 L 118 214" />
+
+          <!-- Analog Out MOD1 -> TP2 -> C1 -->
+          <path data-net="net_analog_raw" class="wire-net" d="M 176 116 L 226 116" />
+
+          <!-- C1 -> Nodo Filtro HP -> U1A (+) Pin 3 -->
+          <path data-net="net_hp_in" class="wire-net" d="M 242 116 L 296 116" />
+          <!-- R1 bajada a GND -->
+          <path data-net="net_hp_in" class="wire-net" d="M 264 116 L 264 146" />
+          <path data-net="net_gnd" class="wire-net gnd-wire" d="M 264 182 L 264 202" />
+
+          <!-- Rieles +12V y -12V en U1A (Pines 8 y 4) -->
+          <path data-net="net_vcc_pos" class="wire-net power-rail" d="M 320 72 L 320 106" />
+          <line x1="310" y1="72" x2="330" y2="72" stroke="var(--chart-1)" stroke-width="1.6" />
+          <text class="rail-label" x="320" y="64" text-anchor="middle">+12V (P8)</text>
+
+          <path data-net="net_vcc_neg" class="wire-net neg-rail" d="M 320 154 L 320 184" />
+          <line x1="310" y1="184" x2="330" y2="184" stroke="var(--chart-9)" stroke-width="1.6" />
+          <text class="rail-label" x="320" y="197" text-anchor="middle">-12V (P4)</text>
+
+          <!-- U1A Pin 2 (-) -> R2 a GND y RV1 en realimentación -->
+          <path data-net="net_u1a_inv" class="wire-net" d="M 296 142 L 284 142 L 284 224" />
+          <path data-net="net_gnd" class="wire-net gnd-wire" d="M 284 260 L 284 276" />
+          <!-- Realimentación RV1 desde nodo inversor hasta salida U1A -->
+          <path data-net="net_u1a_inv" class="wire-net" d="M 284 212 L 314 212" />
+          <path data-net="net_tp3" class="wire-net" d="M 358 212 L 384 212 L 384 129" />
+
+          <!-- Salida U1A (Pin 1) -> TP3 -> R3 hacia U1B -->
+          <path data-net="net_tp3" class="wire-net" d="M 352 129 L 414 129 L 414 102 L 444 102" />
+
+          <!-- Rectificador de precisión U1B + D1 + D2 + R4 -->
+          <!-- Entrada R3 -> Pin 6 (-) de U1B -->
+          <path data-net="net_u1b_inv" class="wire-net" d="M 480 102 L 494 102" />
+          <!-- Pin 5 (+) de U1B a GND -->
+          <path data-net="net_gnd" class="wire-net gnd-wire" d="M 494 128 L 482 128 L 482 150" />
+          <!-- Salida U1B Pin 7 -> D2 ánodo y D1 cátodo -->
+          <path data-net="net_u1b_out" class="wire-net" d="M 544 115 L 556 115" />
+          <!-- Lazo D1 (realimentación hacia Pin 6) -->
+          <path data-net="net_u1b_out" class="wire-net" d="M 556 115 L 556 64 L 542 64" />
+          <path data-net="net_u1b_inv" class="wire-net" d="M 518 64 L 488 64 L 488 102" />
+          <!-- Salida D2 cátodo -> R4 retorno y hacia R5 -->
+          <path data-net="net_rect_out" class="wire-net" d="M 580 115 L 598 115 L 598 184 L 456 184" />
+          <!-- R4 retorno a Pin 6 (-) -->
+          <path data-net="net_rect_out" class="wire-net" d="M 588 115 L 588 46 L 542 46" />
+          <path data-net="net_u1b_inv" class="wire-net" d="M 506 46 L 488 46 L 488 64" />
+
+          <!-- Filtro de Envolvente R5 -> TP4 -> C2 || R6 || DZ1 -> ESP32 GPIO34 -->
+          <path data-net="net_tp4" class="wire-net" d="M 492 184 L 626 184 L 626 266 L 596 266" />
+          <!-- Ramas paralelas C2, R6, DZ1 hacia GND -->
+          <path data-net="net_tp4" class="wire-net" d="M 512 184 L 512 214" />
+          <path data-net="net_gnd" class="wire-net gnd-wire" d="M 512 226 L 512 246" />
+
+          <path data-net="net_tp4" class="wire-net" d="M 548 184 L 548 202" />
+          <path data-net="net_gnd" class="wire-net gnd-wire" d="M 548 234 L 548 246" />
+
+          <path data-net="net_tp4" class="wire-net" d="M 582 184 L 582 206" />
+          <path data-net="net_gnd" class="wire-net gnd-wire" d="M 582 228 L 582 246" />
+
+          <!-- Línea de disparo TRIG: ESP32 GPIO25 -> TP1 -> MOD1 TRIG -->
+          <path data-net="net_trig" class="wire-net" d="M 496 318 L 130 318 L 130 190" marker-end="url(#lumi-caret)" fill="none" />
+
+          <!-- GND ESP32 -->
+          <path data-net="net_gnd" class="wire-net gnd-wire" d="M 546 346 L 546 368" />
+
+          <!-- Bus USB ESP32 -> LabVIEW -->
+          <path data-net="net_usb" class="wire-net" d="M 596 314 L 634 314 L 634 352" marker-end="url(#lumi-caret)" fill="none" />
+
+          <!-- NODOS DE UNIÓN (JUNCTIONS) -->
+          <circle data-net="net_hp_in" class="junction-dot" cx="264" cy="116" r="2.8" />
+          <circle data-net="net_u1a_inv" class="junction-dot" cx="284" cy="212" r="2.8" />
+          <circle data-net="net_tp3" class="junction-dot" cx="384" cy="129" r="2.8" />
+          <circle data-net="net_u1b_inv" class="junction-dot" cx="488" cy="102" r="2.8" />
+          <circle data-net="net_u1b_inv" class="junction-dot" cx="488" cy="64" r="2.8" />
+          <circle data-net="net_u1b_out" class="junction-dot" cx="556" cy="115" r="2.8" />
+          <circle data-net="net_rect_out" class="junction-dot" cx="588" cy="115" r="2.8" />
+          <circle data-net="net_tp4" class="junction-dot" cx="512" cy="184" r="2.8" />
+          <circle data-net="net_tp4" class="junction-dot" cx="548" cy="184" r="2.8" />
+          <circle data-net="net_tp4" class="junction-dot" cx="582" cy="184" r="2.8" />
+
+          <!-- SÍMBOLOS DE TIERRA (GND) ESTÁNDAR IEEE -->
+          <g class="gnd-symbol" transform="translate(118, 214)">
+            <line x1="-10" y1="0" x2="10" y2="0" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-6" y1="4" x2="6" y2="4" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-2.5" y1="8" x2="2.5" y2="8" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+          </g>
+          <g class="gnd-symbol" transform="translate(264, 202)">
+            <line x1="-9" y1="0" x2="9" y2="0" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-5.5" y1="4" x2="5.5" y2="4" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-2" y1="8" x2="2" y2="8" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+          </g>
+          <g class="gnd-symbol" transform="translate(284, 276)">
+            <line x1="-9" y1="0" x2="9" y2="0" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-5.5" y1="4" x2="5.5" y2="4" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-2" y1="8" x2="2" y2="8" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+          </g>
+          <g class="gnd-symbol" transform="translate(482, 150)">
+            <line x1="-9" y1="0" x2="9" y2="0" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-5.5" y1="4" x2="5.5" y2="4" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-2" y1="8" x2="2" y2="8" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+          </g>
+          <g class="gnd-symbol" transform="translate(512, 246)">
+            <line x1="-8" y1="0" x2="8" y2="0" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-5" y1="4" x2="5" y2="4" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-2" y1="8" x2="2" y2="8" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+          </g>
+          <g class="gnd-symbol" transform="translate(548, 246)">
+            <line x1="-8" y1="0" x2="8" y2="0" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-5" y1="4" x2="5" y2="4" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-2" y1="8" x2="2" y2="8" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+          </g>
+          <g class="gnd-symbol" transform="translate(582, 246)">
+            <line x1="-8" y1="0" x2="8" y2="0" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-5" y1="4" x2="5" y2="4" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-2" y1="8" x2="2" y2="8" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+          </g>
+          <g class="gnd-symbol" transform="translate(546, 368)">
+            <line x1="-9" y1="0" x2="9" y2="0" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-5.5" y1="4" x2="5.5" y2="4" stroke="var(--on-surface-variant)" stroke-width="1.5" />
+            <line x1="-2" y1="8" x2="2" y2="8" stroke="var(--on-surface-variant)" stroke-width="1.5" />
           </g>
 
-          <!-- Electrical Nets & Wires -->
-          <g id="layer-wires">
-            <!-- NET: TP1_TX (GPIO25 -> TP1 -> U1 Pin 2 +) -->
-            <path class="sch-wire" data-net="TP1_TX" d="M 110 210 L 180 210" />
-            <!-- NET: VREF_1V65 (+3.3V -> R1 -> U1 Pin 3 - -> R2 -> GND) -->
-            <path class="sch-wire-rail" data-net="VREF_1V65" d="M 145 96 L 145 120" />
-            <path class="sch-wire" data-net="VREF_1V65" d="M 145 180 L 145 250 L 180 250" />
-            <path class="sch-wire" data-net="VREF_1V65" d="M 145 250 L 145 280" />
-            <path class="sch-wire" data-net="VREF_1V65" d="M 145 340 L 145 370" />
-            <circle class="sch-node-dot" cx="145" cy="250" r="3" />
+          <!-- COMPONENTES ELECTRÓNICOS INTERACTIVOS -->
 
-            <!-- NET: U1_RAILS (+12V, -12V, GND on LM311) -->
-            <path class="sch-wire-rail" data-net="VCC_12V" d="M 225 140 L 225 198" />
-            <path class="sch-wire-rail" data-net="VEE_12V" d="M 225 262 L 225 320" />
-            <path class="sch-wire" data-net="GND" d="M 210 256 L 210 295" />
-
-            <!-- NET: COMP_OUT (U1 Pin 7 -> Pullup R3 -> Q1/Q2 Bases) -->
-            <path class="sch-wire" data-net="COMP_OUT" d="M 270 230 L 330 230" />
-            <path class="sch-wire-rail" data-net="VCC_12V" d="M 295 96 L 295 120" />
-            <path class="sch-wire" data-net="COMP_OUT" d="M 295 180 L 295 230" />
-            <path class="sch-wire" data-net="COMP_OUT" d="M 330 155 L 330 305" />
-            <path class="sch-wire" data-net="COMP_OUT" d="M 330 155 L 348 155" />
-            <path class="sch-wire" data-net="COMP_OUT" d="M 330 305 L 348 305" />
-            <circle class="sch-node-dot" cx="295" cy="230" r="3" />
-            <circle class="sch-node-dot" cx="330" cy="230" r="3" />
-
-            <!-- NET: Q1/Q2 Collectors & Emitters -> R4 -> TP2 -> PZT1 -->
-            <path class="sch-wire-rail" data-net="VCC_12V" d="M 374 96 L 374 135" />
-            <path class="sch-wire-rail" data-net="VEE_12V" d="M 374 325 L 374 364" />
-            <path class="sch-wire" data-net="DRV_EMIT" d="M 374 175 L 374 285" />
-            <path class="sch-wire" data-net="DRV_EMIT" d="M 374 230 L 395 230" />
-            <circle class="sch-node-dot" cx="374" cy="230" r="3" />
-
-            <path class="sch-wire" data-net="TP2_PZT1" d="M 455 230 L 455 390" />
-            <path class="sch-wire" data-net="GND" d="M 455 450 L 455 480" />
-
-            <!-- Acoustic Coupling Indicator (PZT1 -> PZT2) -->
-            <path class="sch-wire-rail" data-net="ACOUSTIC" d="M 476 420 L 520 420" />
-
-            <!-- NET: TP3_PZT2 (PZT2 -> TP3 -> C1) -->
-            <path class="sch-wire" data-net="GND" d="M 540 450 L 540 480" />
-            <path class="sch-wire" data-net="TP3_PZT2" d="M 540 390 L 540 210 L 555 210" />
-
-            <!-- NET: HPF_OUT (C1 -> R5 -> U2 Pin 3 +) -->
-            <path class="sch-wire" data-net="HPF_OUT" d="M 595 210 L 645 210" />
-            <path class="sch-wire" data-net="HPF_OUT" d="M 615 210 L 615 260" />
-            <path class="sch-wire" data-net="GND" d="M 615 320 L 615 350" />
-            <circle class="sch-node-dot" cx="615" cy="210" r="3" />
-
-            <!-- NET: U2 (LM318 Stage 1 Gain 34x) -->
-            <path class="sch-wire-rail" data-net="VCC_12V" d="M 685 156 L 685 198" />
-            <path class="sch-wire-rail" data-net="VEE_12V" d="M 685 262 L 685 304" />
-            <path class="sch-wire" data-net="U2_FB" d="M 645 250 L 630 250 L 630 330" />
-            <path class="sch-wire" data-net="GND" d="M 630 390 L 630 415" />
-            <path class="sch-wire" data-net="U2_FB" d="M 630 315 L 655 315" />
-            <path class="sch-wire" data-net="U2_OUT" d="M 715 315 L 735 315 L 735 230" />
-            <circle class="sch-node-dot" cx="630" cy="315" r="3" />
-            <circle class="sch-node-dot" cx="735" cy="230" r="3" />
-
-            <!-- NET: U2_OUT -> U3 (LM318 Stage 2 Variable Gain -> TP4) -->
-            <path class="sch-wire" data-net="U2_OUT" d="M 725 230 L 795 230" />
-            <path class="sch-wire-rail" data-net="VCC_12V" d="M 835 176 L 835 218" />
-            <path class="sch-wire-rail" data-net="VEE_12V" d="M 835 282 L 835 324" />
-            <path class="sch-wire" data-net="U3_FB" d="M 795 270 L 780 270 L 780 355" />
-            <path class="sch-wire" data-net="GND" d="M 780 415 L 780 440" />
-            <path class="sch-wire" data-net="U3_FB" d="M 780 340 L 800 340" />
-            <path class="sch-wire" data-net="U3_FB" d="M 852 340 L 866 340" />
-            <path class="sch-wire" data-net="TP4_AMP" d="M 918 340 L 928 340 L 928 250" />
-            <path class="sch-wire" data-net="TP4_AMP" d="M 875 250 L 990 250" />
-            <circle class="sch-node-dot" cx="780" cy="340" r="3" />
-            <circle class="sch-node-dot" cx="928" cy="250" r="3" />
-
-            <!-- NET: Precision Half-Wave Rectifier (R10 -> U4 -> D1/D2 -> R11) -->
-            <path class="sch-wire" data-net="U4_SUM" d="M 1050 250 L 1075 250" />
-            <path class="sch-wire" data-net="GND" d="M 1075 290 L 1055 290 L 1055 325" />
-            <path class="sch-wire-rail" data-net="VCC_12V" d="M 1110 196 L 1110 238" />
-            <path class="sch-wire-rail" data-net="VEE_12V" d="M 1110 302 L 1110 344" />
-            <!-- D1 feedback loop -->
-            <path class="sch-wire" data-net="U4_SUM" d="M 1062 250 L 1062 185 L 1092 185" />
-            <path class="sch-wire" data-net="U4_OUT" d="M 1126 185 L 1165 185 L 1165 270" />
-            <path class="sch-wire" data-net="U4_OUT" d="M 1145 270 L 1178 270" />
-            <!-- D2 + R11 outer feedback loop -->
-            <path class="sch-wire" data-net="RECT_OUT" d="M 1212 270 L 1225 270 L 1225 360 L 1155 360" />
-            <path class="sch-wire" data-net="U4_SUM" d="M 1095 360 L 1062 360 L 1062 250" />
-            <circle class="sch-node-dot" cx="1062" cy="250" r="3" />
-            <circle class="sch-node-dot" cx="1165" cy="270" r="3" />
-            <circle class="sch-node-dot" cx="1225" cy="270" r="3" />
-
-            <!-- NET: Envelope LPF (R12 -> TP5 -> C2 || R13 || DZ1 -> ESP32 GPIO34) -->
-            <path class="sch-wire" data-net="RECT_OUT" d="M 1225 270 L 1225 425 L 1210 425" />
-            <path class="sch-wire" data-net="TP5_ENV" d="M 1150 425 L 1045 425" />
-            <!-- C2 branch -->
-            <path class="sch-wire" data-net="TP5_ENV" d="M 1125 425 L 1125 455" />
-            <path class="sch-wire" data-net="GND" d="M 1125 475 L 1125 505" />
-            <!-- R13 branch -->
-            <path class="sch-wire" data-net="TP5_ENV" d="M 1085 425 L 1085 445" />
-            <path class="sch-wire" data-net="GND" d="M 1085 495 L 1085 505" />
-            <!-- DZ1 branch -->
-            <path class="sch-wire" data-net="GND" d="M 1045 505 L 1045 480" />
-            <path class="sch-wire" data-net="TP5_ENV" d="M 1045 448 L 1045 425 L 995 425" />
-            <circle class="sch-node-dot" cx="1125" cy="425" r="3" />
-            <circle class="sch-node-dot" cx="1085" cy="425" r="3" />
-            <circle class="sch-node-dot" cx="1045" cy="425" r="3" />
+          <!-- PROBE1: Transductor Ultrasónico Impermeable -->
+          <g class="comp-node" data-id="PROBE1" data-stage="jsn_probe" tabindex="0" role="button" aria-label="PROBE1 Transductor JSN-SR04T 40 kHz">
+            <rect class="comp-hit" x="14" y="86" width="46" height="72" rx="8" />
+            <rect class="comp-outline" x="22" y="102" width="18" height="36" rx="4" />
+            <path class="comp-outline" d="M 40 96 L 54 104 L 54 136 L 40 144 Z" fill="none" />
+            <path class="comp-symbol-stroke" d="M 18 112 Q 14 120 18 128" />
+            <path class="comp-symbol-stroke" d="M 14 108 Q 9 120 14 132" />
+            <text class="desig-label" x="37" y="158" text-anchor="middle">PROBE1</text>
+            <text class="val-label" x="37" y="170" text-anchor="middle">40 kHz</text>
           </g>
 
-          <!-- Power Rail Labels & Ground Symbols -->
-          <g id="layer-rails">
-            <!-- +3.3V -->
-            <line class="sch-sym-line" x1="135" y1="96" x2="155" y2="96" />
-            <text class="sch-rail-lbl" x="145" y="88" text-anchor="middle">+3.3V</text>
-
-            <!-- +12V rails -->
-            <line class="sch-sym-line" x1="215" y1="140" x2="235" y2="140" />
-            <text class="sch-rail-lbl" x="225" y="132" text-anchor="middle">+12V</text>
-
-            <line class="sch-sym-line" x1="285" y1="96" x2="305" y2="96" />
-            <text class="sch-rail-lbl" x="295" y="88" text-anchor="middle">+12V</text>
-
-            <line class="sch-sym-line" x1="364" y1="96" x2="384" y2="96" />
-            <text class="sch-rail-lbl" x="374" y="88" text-anchor="middle">+12V</text>
-
-            <line class="sch-sym-line" x1="675" y1="156" x2="695" y2="156" />
-            <text class="sch-rail-lbl" x="685" y="148" text-anchor="middle">+12V</text>
-
-            <line class="sch-sym-line" x1="825" y1="176" x2="845" y2="176" />
-            <text class="sch-rail-lbl" x="835" y="168" text-anchor="middle">+12V</text>
-
-            <line class="sch-sym-line" x1="1100" y1="196" x2="1120" y2="196" />
-            <text class="sch-rail-lbl" x="1110" y="188" text-anchor="middle">+12V</text>
-
-            <!-- -12V rails -->
-            <line class="sch-sym-line" x1="215" y1="320" x2="235" y2="320" />
-            <text class="sch-rail-lbl" x="225" y="335" text-anchor="middle">-12V</text>
-
-            <line class="sch-sym-line" x1="364" y1="364" x2="384" y2="364" />
-            <text class="sch-rail-lbl" x="374" y="379" text-anchor="middle">-12V</text>
-
-            <line class="sch-sym-line" x1="675" y1="304" x2="695" y2="304" />
-            <text class="sch-rail-lbl" x="698" y="300" text-anchor="start">-12V</text>
-
-            <line class="sch-sym-line" x1="825" y1="324" x2="845" y2="324" />
-            <text class="sch-rail-lbl" x="848" y="316" text-anchor="start">-12V</text>
-
-            <line class="sch-sym-line" x1="1100" y1="344" x2="1120" y2="344" />
-            <text class="sch-rail-lbl" x="1124" y="330" text-anchor="start">-12V</text>
-
-            <!-- Earth Ground Bars (IEEE/IEC 3-bar ground) -->
-            <g transform="translate(145, 370)">
-              <line class="sch-sym-line" x1="-10" y1="0" x2="10" y2="0" />
-              <line class="sch-sym-line" x1="-6" y1="4" x2="6" y2="4" />
-              <line class="sch-sym-line" x1="-2" y1="8" x2="2" y2="8" />
-            </g>
-            <g transform="translate(210, 295)">
-              <line class="sch-sym-line" x1="-9" y1="0" x2="9" y2="0" />
-              <line class="sch-sym-line" x1="-5" y1="4" x2="5" y2="4" />
-              <line class="sch-sym-line" x1="-2" y1="8" x2="2" y2="8" />
-            </g>
-            <g transform="translate(455, 480)">
-              <line class="sch-sym-line" x1="-10" y1="0" x2="10" y2="0" />
-              <line class="sch-sym-line" x1="-6" y1="4" x2="6" y2="4" />
-              <line class="sch-sym-line" x1="-2" y1="8" x2="2" y2="8" />
-            </g>
-            <g transform="translate(540, 480)">
-              <line class="sch-sym-line" x1="-10" y1="0" x2="10" y2="0" />
-              <line class="sch-sym-line" x1="-6" y1="4" x2="6" y2="4" />
-              <line class="sch-sym-line" x1="-2" y1="8" x2="2" y2="8" />
-            </g>
-            <g transform="translate(615, 350)">
-              <line class="sch-sym-line" x1="-10" y1="0" x2="10" y2="0" />
-              <line class="sch-sym-line" x1="-6" y1="4" x2="6" y2="4" />
-              <line class="sch-sym-line" x1="-2" y1="8" x2="2" y2="8" />
-            </g>
-            <g transform="translate(630, 415)">
-              <line class="sch-sym-line" x1="-10" y1="0" x2="10" y2="0" />
-              <line class="sch-sym-line" x1="-6" y1="4" x2="6" y2="4" />
-              <line class="sch-sym-line" x1="-2" y1="8" x2="2" y2="8" />
-            </g>
-            <g transform="translate(780, 440)">
-              <line class="sch-sym-line" x1="-10" y1="0" x2="10" y2="0" />
-              <line class="sch-sym-line" x1="-6" y1="4" x2="6" y2="4" />
-              <line class="sch-sym-line" x1="-2" y1="8" x2="2" y2="8" />
-            </g>
-            <g transform="translate(1055, 325)">
-              <line class="sch-sym-line" x1="-9" y1="0" x2="9" y2="0" />
-              <line class="sch-sym-line" x1="-5" y1="4" x2="5" y2="4" />
-              <line class="sch-sym-line" x1="-2" y1="8" x2="2" y2="8" />
-            </g>
-            <g transform="translate(1045, 505)">
-              <line class="sch-sym-line" x1="-10" y1="0" x2="10" y2="0" />
-              <line class="sch-sym-line" x1="-6" y1="4" x2="6" y2="4" />
-              <line class="sch-sym-line" x1="-2" y1="8" x2="2" y2="8" />
-            </g>
-            <g transform="translate(1085, 505)">
-              <line class="sch-sym-line" x1="-10" y1="0" x2="10" y2="0" />
-              <line class="sch-sym-line" x1="-6" y1="4" x2="6" y2="4" />
-              <line class="sch-sym-line" x1="-2" y1="8" x2="2" y2="8" />
-            </g>
-            <g transform="translate(1125, 505)">
-              <line class="sch-sym-line" x1="-10" y1="0" x2="10" y2="0" />
-              <line class="sch-sym-line" x1="-6" y1="4" x2="6" y2="4" />
-              <line class="sch-sym-line" x1="-2" y1="8" x2="2" y2="8" />
-            </g>
+          <!-- MOD1: Placa Controladora JSN-SR04T Modificada -->
+          <g class="comp-node is-selected" data-id="MOD1" data-stage="jsn_probe" tabindex="0" role="button" aria-label="MOD1 Placa controladora JSN-SR04T modificada">
+            <rect class="comp-outline" x="84" y="86" width="92" height="104" rx="10" />
+            <text class="desig-label" x="130" y="103" text-anchor="middle">MOD1</text>
+            <text class="val-label" x="130" y="114" text-anchor="middle">JSN-SR04T</text>
+            <text class="pin-label" x="118" y="96" text-anchor="middle">5V</text>
+            <text class="pin-label" x="171" y="119" text-anchor="end">A_OUT</text>
+            <text class="pin-label" x="171" y="142" text-anchor="end">ECHO(NC)</text>
+            <circle cx="179" cy="139" r="2.2" fill="none" stroke="var(--on-surface-variant)" stroke-width="1.2" />
+            <text class="pin-label" x="112" y="184" text-anchor="middle">GND</text>
+            <text class="pin-label" x="148" y="184" text-anchor="middle">TRIG</text>
           </g>
 
-          <!-- Electronic Component Symbols (IEEE / IEC) -->
-          <g id="layer-components">
-            <!-- ESP32 TX Port -->
-            <g class="comp-group is-selected" data-comp="ESP32_TX">
-              <rect class="comp-hit" x="24" y="166" width="90" height="88" />
-              <rect class="sch-sym-body" x="30" y="172" width="80" height="76" rx="8" />
-              <text class="sch-des" x="70" y="192" text-anchor="middle">ESP32</text>
-              <text class="sch-pin" x="104" y="213" text-anchor="end">GPIO25</text>
-              <text class="sch-val" x="70" y="232" text-anchor="middle">Burst 1 MHz</text>
-              <text class="sch-val" x="70" y="244" text-anchor="middle">0 / 3.3 V</text>
-            </g>
-
-            <!-- R1: 10k -->
-            <g class="comp-group" data-comp="R1">
-              <rect class="comp-hit" x="102" y="116" width="60" height="68" />
-              <polyline class="sch-sym-line" points="145,120 145,126 138,130 152,136 138,142 152,148 138,154 152,160 145,164 145,180" />
-              <text class="sch-des" x="132" y="146" text-anchor="end">R1</text>
-              <text class="sch-val" x="132" y="160" text-anchor="end">10 kΩ</text>
-            </g>
-
-            <!-- R2: 10k -->
-            <g class="comp-group" data-comp="R2">
-              <rect class="comp-hit" x="102" y="276" width="60" height="68" />
-              <polyline class="sch-sym-line" points="145,280 145,286 138,290 152,296 138,302 152,308 138,314 152,320 145,324 145,340" />
-              <text class="sch-des" x="132" y="306" text-anchor="end">R2</text>
-              <text class="sch-val" x="132" y="320" text-anchor="end">10 kΩ</text>
-            </g>
-
-            <!-- U1: LM311 Comparator -->
-            <g class="comp-group" data-comp="U1">
-              <rect class="comp-hit" x="176" y="176" width="98" height="106" />
-              <polygon class="sch-sym-body" points="180,185 180,275 262,230" />
-              <text class="sch-pin" x="188" y="214">+</text>
-              <text class="sch-pin" x="188" y="254">−</text>
-              <circle class="sch-sym-body" cx="266" cy="230" r="4" />
-              <text class="sch-des" x="218" y="227" text-anchor="middle">U1</text>
-              <text class="sch-val" x="218" y="241" text-anchor="middle">LM311</text>
-              <text class="sch-pin" x="230" y="196">8</text>
-              <text class="sch-pin" x="230" y="270">4</text>
-              <text class="sch-pin" x="202" y="276">1</text>
-            </g>
-
-            <!-- R3: 1k Pull-Up -->
-            <g class="comp-group" data-comp="R3">
-              <rect class="comp-hit" x="278" y="116" width="64" height="68" />
-              <polyline class="sch-sym-line" points="295,120 295,126 288,130 302,136 288,142 302,148 288,154 302,160 295,164 295,180" />
-              <text class="sch-des" x="308" y="146">R3</text>
-              <text class="sch-val" x="308" y="160">1 kΩ</text>
-            </g>
-
-            <!-- Q1: 2N2222 NPN -->
-            <g class="comp-group" data-comp="Q1">
-              <rect class="comp-hit" x="342" y="128" width="84" height="54" />
-              <circle class="sch-sym-body" cx="364" cy="155" r="18" />
-              <line class="sch-sym-line" x1="348" y1="155" x2="358" y2="155" />
-              <line class="sch-sym-line" x1="358" y1="143" x2="358" y2="167" />
-              <line class="sch-sym-line" x1="358" y1="149" x2="374" y2="135" />
-              <line class="sch-sym-line" x1="358" y1="161" x2="374" y2="175" />
-              <!-- NPN emitter arrow pointing out -->
-              <polygon class="sch-sym-fill" points="374,175 366,173 371,167" />
-              <text class="sch-des" x="386" y="151">Q1</text>
-              <text class="sch-val" x="386" y="164">2N2222</text>
-            </g>
-
-            <!-- Q2: 2N2907 PNP -->
-            <g class="comp-group" data-comp="Q2">
-              <rect class="comp-hit" x="342" y="278" width="84" height="54" />
-              <circle class="sch-sym-body" cx="364" cy="305" r="18" />
-              <line class="sch-sym-line" x1="348" y1="305" x2="358" y2="305" />
-              <line class="sch-sym-line" x1="358" y1="293" x2="358" y2="317" />
-              <line class="sch-sym-line" x1="358" y1="299" x2="374" y2="285" />
-              <line class="sch-sym-line" x1="358" y1="311" x2="374" y2="325" />
-              <!-- PNP emitter arrow pointing in -->
-              <polygon class="sch-sym-fill" points="359,298 367,296 363,290" />
-              <text class="sch-des" x="386" y="301">Q2</text>
-              <text class="sch-val" x="386" y="314">2N2907</text>
-            </g>
-
-            <!-- R4: 100 Ohm Damping -->
-            <g class="comp-group" data-comp="R4">
-              <rect class="comp-hit" x="392" y="196" width="66" height="54" />
-              <polyline class="sch-sym-line" points="395,230 401,230 405,223 411,237 417,223 423,237 429,223 435,237 439,230 455,230" />
-              <text class="sch-des" x="425" y="211" text-anchor="middle">R4</text>
-              <text class="sch-val" x="425" y="222" text-anchor="middle">100 Ω</text>
-            </g>
-
-            <!-- PZT1: Piezo Transmitter -->
-            <g class="comp-group" data-comp="PZT1">
-              <rect class="comp-hit" x="394" y="384" width="84" height="72" />
-              <line class="sch-sym-line" x1="455" y1="390" x2="455" y2="410" />
-              <line class="sch-sym-line" x1="441" y1="410" x2="469" y2="410" />
-              <rect class="sch-sym-body" x="444" y="415" width="22" height="10" />
-              <line class="sch-sym-line" x1="441" y1="430" x2="469" y2="430" />
-              <line class="sch-sym-line" x1="455" y1="430" x2="455" y2="450" />
-              <text class="sch-des" x="436" y="417" text-anchor="end">PZT1</text>
-              <text class="sch-val" x="436" y="431" text-anchor="end">Tx 1 MHz</text>
-            </g>
-
-            <!-- PZT2: Piezo Receiver -->
-            <g class="comp-group" data-comp="PZT2">
-              <rect class="comp-hit" x="518" y="384" width="88" height="72" />
-              <line class="sch-sym-line" x1="540" y1="390" x2="540" y2="410" />
-              <line class="sch-sym-line" x1="526" y1="410" x2="554" y2="410" />
-              <rect class="sch-sym-body" x="529" y="415" width="22" height="10" />
-              <line class="sch-sym-line" x1="526" y1="430" x2="554" y2="430" />
-              <line class="sch-sym-line" x1="540" y1="430" x2="540" y2="450" />
-              <text class="sch-des" x="560" y="417">PZT2</text>
-              <text class="sch-val" x="560" y="431">Rx 1 MHz</text>
-            </g>
-
-            <!-- C1: 1 nF HPF -->
-            <g class="comp-group" data-comp="C1">
-              <rect class="comp-hit" x="552" y="176" width="46" height="58" />
-              <line class="sch-sym-line" x1="555" y1="210" x2="571" y2="210" />
-              <line class="sch-sym-line" x1="571" y1="196" x2="571" y2="224" />
-              <line class="sch-sym-line" x1="579" y1="196" x2="579" y2="224" />
-              <line class="sch-sym-line" x1="579" y1="210" x2="595" y2="210" />
-              <text class="sch-des" x="575" y="188" text-anchor="middle">C1</text>
-              <text class="sch-val" x="575" y="236" text-anchor="middle">1 nF</text>
-            </g>
-
-            <!-- R5: 1.5k HPF -->
-            <g class="comp-group" data-comp="R5">
-              <rect class="comp-hit" x="566" y="256" width="66" height="68" />
-              <polyline class="sch-sym-line" points="615,260 615,266 608,270 622,276 608,282 622,288 608,294 622,300 615,304 615,320" />
-              <text class="sch-des" x="602" y="286" text-anchor="end">R5</text>
-              <text class="sch-val" x="602" y="300" text-anchor="end">1.5 kΩ</text>
-            </g>
-
-            <!-- U2: LM318 Preamp 34x -->
-            <g class="comp-group" data-comp="U2">
-              <rect class="comp-hit" x="641" y="182" width="88" height="96" />
-              <polygon class="sch-sym-body" points="645,188 645,272 725,230" />
-              <text class="sch-pin" x="653" y="214">+</text>
-              <text class="sch-pin" x="653" y="254">−</text>
-              <text class="sch-des" x="680" y="227" text-anchor="middle">U2</text>
-              <text class="sch-val" x="680" y="241" text-anchor="middle">LM318</text>
-            </g>
-
-            <!-- R6: 1k -->
-            <g class="comp-group" data-comp="R6">
-              <rect class="comp-hit" x="586" y="326" width="60" height="68" />
-              <polyline class="sch-sym-line" points="630,330 630,336 623,340 637,346 623,352 637,358 623,364 637,370 630,374 630,390" />
-              <text class="sch-des" x="600" y="356" text-anchor="end">R6</text>
-              <text class="sch-val" x="600" y="370" text-anchor="end">1 kΩ</text>
-            </g>
-
-            <!-- R7: 33k -->
-            <g class="comp-group" data-comp="R7">
-              <rect class="comp-hit" x="652" y="294" width="66" height="50" />
-              <polyline class="sch-sym-line" points="655,315 661,315 665,308 671,322 677,308 683,322 689,308 695,322 699,315 715,315" />
-              <text class="sch-des" x="685" y="335" text-anchor="middle">R7</text>
-              <text class="sch-val" x="685" y="346" text-anchor="middle">33 kΩ</text>
-            </g>
-
-            <!-- U3: LM318 Variable Gain -->
-            <g class="comp-group" data-comp="U3">
-              <rect class="comp-hit" x="791" y="202" width="88" height="96" />
-              <polygon class="sch-sym-body" points="795,208 795,292 875,250" />
-              <text class="sch-pin" x="803" y="234">+</text>
-              <text class="sch-pin" x="803" y="274">−</text>
-              <text class="sch-des" x="830" y="247" text-anchor="middle">U3</text>
-              <text class="sch-val" x="830" y="261" text-anchor="middle">LM318</text>
-            </g>
-
-            <!-- R8: 1k -->
-            <g class="comp-group" data-comp="R8">
-              <rect class="comp-hit" x="736" y="351" width="60" height="68" />
-              <polyline class="sch-sym-line" points="780,355 780,361 773,365 787,371 773,377 787,383 773,389 787,395 780,399 780,415" />
-              <text class="sch-des" x="767" y="381" text-anchor="end">R8</text>
-              <text class="sch-val" x="767" y="395" text-anchor="end">1 kΩ</text>
-            </g>
-
-            <!-- R9: 10k -->
-            <g class="comp-group" data-comp="R9">
-              <rect class="comp-hit" x="797" y="318" width="58" height="54" />
-              <polyline class="sch-sym-line" points="800,340 806,340 810,333 816,347 822,333 828,347 834,333 840,347 844,340 852,340" />
-              <text class="sch-des" x="826" y="362" text-anchor="middle">R9</text>
-              <text class="sch-val" x="826" y="373" text-anchor="middle">10 kΩ</text>
-            </g>
-
-            <!-- RV1: 50k Potentiometer -->
-            <g class="comp-group" data-comp="RV1">
-              <rect class="comp-hit" x="863" y="314" width="58" height="62" />
-              <polyline class="sch-sym-line" points="866,340 872,340 876,333 882,347 888,333 894,347 900,333 906,347 910,340 918,340" />
-              <!-- Potentiometer wiper arrow -->
-              <line class="sch-sym-line" x1="892" y1="322" x2="892" y2="332" />
-              <polygon class="sch-sym-fill" points="892,334 888,327 896,327" />
-              <text class="sch-des" x="892" y="362" text-anchor="middle">RV1</text>
-              <text class="sch-val" x="892" y="373" text-anchor="middle">50 kΩ</text>
-            </g>
-
-            <!-- R10: 2.2k -->
-            <g class="comp-group" data-comp="R10">
-              <rect class="comp-hit" x="987" y="216" width="66" height="54" />
-              <polyline class="sch-sym-line" points="990,250 996,250 1000,243 1006,257 1012,243 1018,257 1024,243 1030,257 1034,250 1050,250" />
-              <text class="sch-des" x="1020" y="231" text-anchor="middle">R10</text>
-              <text class="sch-val" x="1020" y="242" text-anchor="middle">2.2 kΩ</text>
-            </g>
-
-            <!-- U4: LM318 Precision Rectifier -->
-            <g class="comp-group" data-comp="U4">
-              <rect class="comp-hit" x="1071" y="222" width="78" height="96" />
-              <polygon class="sch-sym-body" points="1075,228 1075,312 1145,270" />
-              <text class="sch-pin" x="1083" y="254">−</text>
-              <text class="sch-pin" x="1083" y="294">+</text>
-              <text class="sch-des" x="1106" y="267" text-anchor="middle">U4</text>
-              <text class="sch-val" x="1106" y="281" text-anchor="middle">LM318</text>
-            </g>
-
-            <!-- D1: 1N4148 -->
-            <g class="comp-group" data-comp="D1">
-              <rect class="comp-hit" x="1086" y="152" width="46" height="48" />
-              <!-- Cathode left, Anode right -->
-              <polygon class="sch-sym-body" points="1116,177 1116,193 1102,185" />
-              <line class="sch-sym-line" x1="1102" y1="177" x2="1102" y2="193" />
-              <line class="sch-sym-line" x1="1092" y1="185" x2="1102" y2="185" />
-              <line class="sch-sym-line" x1="1116" y1="185" x2="1126" y2="185" />
-              <text class="sch-des" x="1109" y="151" text-anchor="middle">D1</text>
-              <text class="sch-val" x="1109" y="167" text-anchor="middle">1N4148</text>
-            </g>
-
-            <!-- D2: 1N4148 -->
-            <g class="comp-group" data-comp="D2">
-              <rect class="comp-hit" x="1172" y="236" width="46" height="54" />
-              <!-- Anode left, Cathode right -->
-              <polygon class="sch-sym-body" points="1188,262 1188,278 1202,270" />
-              <line class="sch-sym-line" x1="1202" y1="262" x2="1202" y2="278" />
-              <line class="sch-sym-line" x1="1178" y1="270" x2="1188" y2="270" />
-              <line class="sch-sym-line" x1="1202" y1="270" x2="1212" y2="270" />
-              <text class="sch-des" x="1195" y="228" text-anchor="middle">D2</text>
-              <text class="sch-val" x="1195" y="244" text-anchor="middle">1N4148</text>
-            </g>
-
-            <!-- R11: 2.2k -->
-            <g class="comp-group" data-comp="R11">
-              <rect class="comp-hit" x="1092" y="338" width="66" height="48" />
-              <polyline class="sch-sym-line" points="1095,360 1101,360 1105,353 1111,367 1117,353 1123,367 1129,353 1135,367 1139,360 1155,360" />
-              <text class="sch-des" x="1125" y="378" text-anchor="middle">R11</text>
-              <text class="sch-val" x="1125" y="389" text-anchor="middle">2.2 kΩ</text>
-            </g>
-
-            <!-- R12: 1k Envelope LPF -->
-            <g class="comp-group" data-comp="R12">
-              <rect class="comp-hit" x="1147" y="394" width="66" height="50" />
-              <polyline class="sch-sym-line" points="1150,425 1156,425 1160,418 1166,432 1172,418 1178,432 1184,418 1190,432 1194,425 1210,425" />
-              <text class="sch-des" x="1180" y="407" text-anchor="middle">R12</text>
-              <text class="sch-val" x="1180" y="417" text-anchor="middle">1 kΩ</text>
-            </g>
-
-            <!-- C2: 1 nF Envelope LPF -->
-            <g class="comp-group" data-comp="C2">
-              <rect class="comp-hit" x="1106" y="448" width="44" height="44" />
-              <line class="sch-sym-line" x1="1113" y1="461" x2="1137" y2="461" />
-              <line class="sch-sym-line" x1="1113" y1="469" x2="1137" y2="469" />
-              <line class="sch-sym-line" x1="1125" y1="455" x2="1125" y2="461" />
-              <line class="sch-sym-line" x1="1125" y1="469" x2="1125" y2="475" />
-              <text class="sch-des" x="1139" y="463">C2</text>
-              <text class="sch-val" x="1139" y="475">1 nF</text>
-            </g>
-
-            <!-- R13: 4.7k Bleed -->
-            <g class="comp-group" data-comp="R13">
-              <rect class="comp-hit" x="1064" y="442" width="40" height="56" />
-              <polyline class="sch-sym-line" points="1085,445 1085,450 1079,453 1091,458 1079,463 1091,468 1079,473 1091,478 1085,481 1085,495" />
-              <text class="sch-des" x="1095" y="530" text-anchor="middle">R13</text>
-              <text class="sch-val" x="1095" y="542" text-anchor="middle">4.7 kΩ</text>
-            </g>
-
-            <!-- DZ1: 1N4728A Zener 3.3V -->
-            <g class="comp-group" data-comp="DZ1">
-              <rect class="comp-hit" x="1002" y="440" width="56" height="48" />
-              <!-- Anode down, Cathode up -->
-              <polygon class="sch-sym-body" points="1037,472 1053,472 1045,458" />
-              <polyline class="sch-sym-line" points="1036,455 1039,458 1051,458 1054,461" />
-              <line class="sch-sym-line" x1="1045" y1="448" x2="1045" y2="458" />
-              <line class="sch-sym-line" x1="1045" y1="472" x2="1045" y2="480" />
-              <text class="sch-des" x="1045" y="530" text-anchor="middle">DZ1</text>
-              <text class="sch-val" x="1045" y="542" text-anchor="middle">3.3 V</text>
-            </g>
-
-            <!-- ESP32 RX ADC Port -->
-            <g class="comp-group" data-comp="ESP32_RX">
-              <rect class="comp-hit" x="906" y="388" width="92" height="84" />
-              <rect class="sch-sym-body" x="912" y="394" width="80" height="72" rx="8" />
-              <text class="sch-des" x="952" y="414" text-anchor="middle">ESP32</text>
-              <text class="sch-pin" x="986" y="429" text-anchor="end">GPIO34</text>
-              <text class="sch-val" x="952" y="448" text-anchor="middle">ADC 12-bit</text>
-              <text class="sch-val" x="952" y="460" text-anchor="middle">0 – 3.3 V</text>
-            </g>
-
-            <!-- Decoupling Capacitors Power Note -->
-            <g class="comp-group" data-comp="C_DEC">
-              <rect class="comp-hit" x="496" y="564" width="808" height="44" />
-              <rect class="sch-sym-body" x="502" y="568" width="796" height="36" rx="18" />
-              <text class="sch-des" x="520" y="590">C_dec: 100 nF (cerámico X7R)</text>
-              <text class="sch-val" x="720" y="590">Desacoplo obligatorio en pines +12V y -12V a GND junto a cada IC (U1, U2, U3, U4)</text>
-            </g>
+          <!-- C1: Capacitor Pasa-Altas 10 nF -->
+          <g class="comp-node" data-id="C1" data-stage="amp_tl082" tabindex="0" role="button" aria-label="C1 Capacitor cerámico 10 nanofaradios">
+            <rect class="comp-hit" x="220" y="94" width="28" height="44" rx="6" />
+            <line class="comp-symbol-stroke" x1="229" y1="104" x2="229" y2="128" />
+            <line class="comp-symbol-stroke" x1="239" y1="104" x2="239" y2="128" />
+            <text class="desig-label" x="234" y="96" text-anchor="middle">C1</text>
+            <text class="val-label" x="234" y="141" text-anchor="middle">10nF</text>
           </g>
 
-          <!-- Test Point Probe Markers (TP1 - TP5) -->
-          <g id="layer-testpoints">
-            <g class="tp-group" data-tp="TP1" transform="translate(145, 210)">
-              <circle class="tp-circle" cx="0" cy="-16" r="12" />
-              <line class="sch-sym-line" x1="0" y1="0" x2="0" y2="-4" />
-              <text class="tp-text" x="0" y="-16">TP1</text>
-            </g>
+          <!-- R1: Resistor Pasa-Altas 1 kΩ -->
+          <g class="comp-node" data-id="R1" data-stage="amp_tl082" tabindex="0" role="button" aria-label="R1 Resistor 1 kiloohm a tierra">
+            <rect class="comp-hit" x="244" y="144" width="38" height="40" rx="6" />
+            <path class="comp-symbol-stroke" d="M 264 146 L 269 149 L 259 155 L 269 161 L 259 167 L 269 173 L 259 179 L 264 182" />
+            <text class="desig-label" x="247" y="162" text-anchor="end">R1</text>
+            <text class="val-label" x="247" y="173" text-anchor="end">1kΩ</text>
+          </g>
 
-            <g class="tp-group" data-tp="TP2" transform="translate(455, 275)">
-              <circle class="tp-circle" cx="18" cy="0" r="12" />
-              <line class="sch-sym-line" x1="0" y1="0" x2="6" y2="0" />
-              <text class="tp-text" x="18" y="0">TP2</text>
-            </g>
+          <!-- U1A: Amplificador Operacional TL082 Sección A -->
+          <g class="comp-node" data-id="U1A" data-stage="amp_tl082" tabindex="0" role="button" aria-label="U1A Amplificador operacional TL082 sección A">
+            <polygon class="comp-outline" points="296,102 296,156 352,129" />
+            <text class="pin-label" x="302" y="119">+</text>
+            <text class="pin-label" x="302" y="145">−</text>
+            <text class="pin-label" x="291" y="112" text-anchor="end">3</text>
+            <text class="pin-label" x="291" y="138" text-anchor="end">2</text>
+            <text class="pin-label" x="356" y="124">1</text>
+            <text class="desig-label" x="318" y="131" text-anchor="middle">U1A</text>
+            <text class="val-label" x="348" y="102" text-anchor="start">TL082</text>
+          </g>
 
-            <g class="tp-group" data-tp="TP3" transform="translate(540, 275)">
-              <circle class="tp-circle" cx="18" cy="0" r="12" />
-              <line class="sch-sym-line" x1="0" y1="0" x2="6" y2="0" />
-              <text class="tp-text" x="18" y="0">TP3</text>
-            </g>
+          <!-- R2: Resistor Ganancia 10 kΩ -->
+          <g class="comp-node" data-id="R2" data-stage="amp_tl082" tabindex="0" role="button" aria-label="R2 Resistor de referencia de ganancia 10 kiloohms">
+            <rect class="comp-hit" x="262" y="222" width="42" height="40" rx="6" />
+            <path class="comp-symbol-stroke" d="M 284 224 L 289 227 L 279 233 L 289 239 L 279 245 L 289 251 L 279 257 L 284 260" />
+            <text class="desig-label" x="268" y="240" text-anchor="end">R2</text>
+            <text class="val-label" x="268" y="251" text-anchor="end">10kΩ</text>
+          </g>
 
-            <g class="tp-group" data-tp="TP4" transform="translate(928, 250)">
-              <circle class="tp-circle" cx="0" cy="-22" r="12" />
-              <line class="sch-sym-line" x1="0" y1="0" x2="0" y2="-10" />
-              <text class="tp-text" x="0" y="-22">TP4</text>
-            </g>
+          <!-- RV1: Potenciómetro de Ganancia 50 kΩ -->
+          <g class="comp-node" data-id="RV1" data-stage="amp_tl082" tabindex="0" role="button" aria-label="RV1 Potenciómetro de ganancia variable 50 kiloohms">
+            <rect class="comp-hit" x="312" y="196" width="48" height="36" rx="6" />
+            <path class="comp-symbol-stroke" d="M 314 212 L 318 207 L 324 217 L 330 207 L 336 217 L 342 207 L 348 217 L 358 212" />
+            <path class="comp-symbol-stroke" d="M 326 224 L 344 201" />
+            <polyline class="comp-symbol-stroke" points="339,201 344,201 344,206" />
+            <text class="desig-label" x="336" y="236" text-anchor="middle">RV1</text>
+            <text class="val-label" x="336" y="247" text-anchor="middle">50kΩ</text>
+          </g>
 
-            <g class="tp-group" data-tp="TP5" transform="translate(1018, 425)">
-              <circle class="tp-circle" cx="0" cy="-20" r="12" />
-              <line class="sch-sym-line" x1="0" y1="0" x2="0" y2="-8" />
-              <text class="tp-text" x="0" y="-20">TP5</text>
-            </g>
+          <!-- R3: Resistor Entrada Rectificador 10 kΩ -->
+          <g class="comp-node" data-id="R3" data-stage="env_esp32" tabindex="0" role="button" aria-label="R3 Resistor de entrada al rectificador 10 kiloohms">
+            <rect class="comp-hit" x="442" y="84" width="40" height="32" rx="6" />
+            <path class="comp-symbol-stroke" d="M 444 102 L 447 97 L 453 107 L 459 97 L 465 107 L 471 97 L 477 107 L 480 102" />
+            <text class="desig-label" x="462" y="90" text-anchor="middle">R3</text>
+            <text class="val-label" x="462" y="119" text-anchor="middle">10kΩ</text>
+          </g>
+
+          <!-- U1B: Amplificador Operacional TL082 Sección B -->
+          <g class="comp-node" data-id="U1B" data-stage="env_esp32" tabindex="0" role="button" aria-label="U1B Amplificador operacional TL082 sección B rectificador">
+            <polygon class="comp-outline" points="494,90 494,140 544,115" />
+            <text class="pin-label" x="500" y="106">−</text>
+            <text class="pin-label" x="500" y="131">+</text>
+            <text class="pin-label" x="490" y="97" text-anchor="end">6</text>
+            <text class="pin-label" x="490" y="125" text-anchor="end">5</text>
+            <text class="pin-label" x="546" y="110">7</text>
+            <text class="desig-label" x="514" y="118" text-anchor="middle">U1B</text>
+          </g>
+
+          <!-- D1: Diodo Rápido 1N4148 Realimentación -->
+          <g class="comp-node" data-id="D1" data-stage="env_esp32" tabindex="0" role="button" aria-label="D1 Diodo rápido 1N4148 de realimentación negativa">
+            <rect class="comp-hit" x="514" y="52" width="32" height="24" rx="6" />
+            <polygon class="comp-outline" points="540,57 540,71 524,64" />
+            <line class="comp-symbol-stroke" x1="524" y1="57" x2="524" y2="71" />
+            <text class="desig-label" x="530" y="83" text-anchor="middle">D1</text>
+          </g>
+
+          <!-- D2: Diodo Rápido 1N4148 Salida Rectificada -->
+          <g class="comp-node" data-id="D2" data-stage="env_esp32" tabindex="0" role="button" aria-label="D2 Diodo rápido 1N4148 de rectificación de media onda">
+            <rect class="comp-hit" x="554" y="103" width="28" height="26" rx="6" />
+            <polygon class="comp-outline" points="560,108 560,122 574,115" />
+            <line class="comp-symbol-stroke" x1="574" y1="108" x2="574" y2="122" />
+            <text class="desig-label" x="568" y="135" text-anchor="middle">D2</text>
+            <text class="val-label" x="568" y="145" text-anchor="middle">1N4148</text>
+          </g>
+
+          <!-- R4: Resistor Realimentación Rectificador 10 kΩ -->
+          <g class="comp-node" data-id="R4" data-stage="env_esp32" tabindex="0" role="button" aria-label="R4 Resistor de realimentación de precisión 10 kiloohms">
+            <rect class="comp-hit" x="504" y="34" width="40" height="22" rx="6" />
+            <path class="comp-symbol-stroke" d="M 506 46 L 509 42 L 515 50 L 521 42 L 527 50 L 533 42 L 539 50 L 542 46" />
+            <text class="desig-label" x="562" y="44" text-anchor="start">R4 10kΩ</text>
+          </g>
+
+          <!-- R5: Resistor Serie Envolvente 1 kΩ -->
+          <g class="comp-node" data-id="R5" data-stage="env_esp32" tabindex="0" role="button" aria-label="R5 Resistor serie del detector de envolvente 1 kiloohm">
+            <rect class="comp-hit" x="454" y="168" width="40" height="30" rx="6" />
+            <path class="comp-symbol-stroke" d="M 456 184 L 459 179 L 465 189 L 471 179 L 477 189 L 483 179 L 489 189 L 492 184" />
+            <text class="desig-label" x="474" y="172" text-anchor="middle">R5 1kΩ</text>
+          </g>
+
+          <!-- C2: Capacitor Envolvente 47 nF -->
+          <g class="comp-node" data-id="C2" data-stage="env_esp32" tabindex="0" role="button" aria-label="C2 Capacitor detector de envolvente 47 nanofaradios">
+            <rect class="comp-hit" x="498" y="206" width="28" height="28" rx="6" />
+            <line class="comp-symbol-stroke" x1="503" y1="214" x2="521" y2="214" />
+            <line class="comp-symbol-stroke" x1="503" y1="224" x2="521" y2="224" />
+            <text class="desig-label" x="500" y="216" text-anchor="end">C2</text>
+            <text class="val-label" x="500" y="227" text-anchor="end">47nF</text>
+          </g>
+
+          <!-- R6: Resistor Descarga Envolvente 10 kΩ -->
+          <g class="comp-node" data-id="R6" data-stage="env_esp32" tabindex="0" role="button" aria-label="R6 Resistor de descarga de envolvente 10 kiloohms">
+            <rect class="comp-hit" x="536" y="200" width="24" height="36" rx="6" />
+            <path class="comp-symbol-stroke" d="M 548 202 L 552 205 L 544 210 L 552 215 L 544 220 L 552 225 L 544 230 L 548 234" />
+            <text class="desig-label" x="534" y="217" text-anchor="end">R6</text>
+            <text class="val-label" x="534" y="227" text-anchor="end">10k</text>
+          </g>
+
+          <!-- DZ1: Diodo Zener 3.3 V Protección ADC -->
+          <g class="comp-node" data-id="DZ1" data-stage="env_esp32" tabindex="0" role="button" aria-label="DZ1 Diodo Zener 1N4728A de 3.3 voltios">
+            <rect class="comp-hit" x="568" y="202" width="36" height="30" rx="6" />
+            <polygon class="comp-outline" points="576,225 588,225 582,211" />
+            <polyline class="comp-symbol-stroke" points="574,208 576,211 588,211 590,214" />
+            <text class="desig-label" x="593" y="216" text-anchor="start">DZ1</text>
+            <text class="val-label" x="593" y="226" text-anchor="start">3.3V</text>
+          </g>
+
+          <!-- ESP32: Microcontrolador ESP32 DevKit -->
+          <g class="comp-node" data-id="ESP32" data-stage="env_esp32" tabindex="0" role="button" aria-label="ESP32 Microcontrolador ESP32 DevKit hacia LabVIEW">
+            <rect class="comp-outline" x="496" y="256" width="100" height="90" rx="12" />
+            <text class="desig-label" x="546" y="276" text-anchor="middle">ESP32 DevKit</text>
+            <text class="val-label" x="546" y="288" text-anchor="middle">ADC 12-bit</text>
+            <text class="pin-label" x="591" y="270" text-anchor="end">GPIO34</text>
+            <text class="pin-label" x="502" y="322" text-anchor="start">GPIO25</text>
+            <text class="pin-label" x="591" y="318" text-anchor="end">USB</text>
+            <text class="pin-label" x="546" y="341" text-anchor="middle">GND</text>
+          </g>
+
+          <!-- BLOQUE DESTINO LABVIEW -->
+          <g class="comp-node" data-id="LABVIEW" data-stage="env_esp32" tabindex="0" role="button" aria-label="LabVIEW Interfaz de adquisición y visualización Modo A">
+            <rect class="comp-outline" x="606" y="352" width="46" height="34" rx="8" />
+            <text class="desig-label" x="629" y="368" text-anchor="middle">PC</text>
+            <text class="val-label" x="629" y="379" text-anchor="middle">LabVIEW</text>
+          </g>
+
+          <!-- PUNTOS DE PRUEBA DE OSCILOSCOPIO (TP1 - TP4) -->
+          <g class="tp-badge" data-id="TP1" data-stage="jsn_probe" tabindex="0" role="button" aria-label="Punto de prueba TP1 señal de disparo TRIG">
+            <line x1="166" y1="318" x2="166" y2="334" stroke="var(--chart-3)" stroke-width="1.4" />
+            <circle class="tp-circle" cx="166" cy="345" r="12" />
+            <text class="tp-text" x="166" y="348.5" text-anchor="middle">TP1</text>
+          </g>
+
+          <g class="tp-badge" data-id="TP2" data-stage="jsn_probe" tabindex="0" role="button" aria-label="Punto de prueba TP2 eco analógico crudo">
+            <line x1="194" y1="116" x2="194" y2="96" stroke="var(--chart-3)" stroke-width="1.4" />
+            <circle class="tp-circle" cx="194" cy="84" r="12" />
+            <text class="tp-text" x="194" y="87.5" text-anchor="middle">TP2</text>
+          </g>
+
+          <g class="tp-badge" data-id="TP3" data-stage="amp_tl082" tabindex="0" role="button" aria-label="Punto de prueba TP3 eco amplificado bipolar">
+            <line x1="384" y1="129" x2="384" y2="105" stroke="var(--chart-3)" stroke-width="1.4" />
+            <circle class="tp-circle" cx="384" cy="93" r="12" />
+            <text class="tp-text" x="384" y="96.5" text-anchor="middle">TP3</text>
+          </g>
+
+          <g class="tp-badge" data-id="TP4" data-stage="env_esp32" tabindex="0" role="button" aria-label="Punto de prueba TP4 envolvente rectificada limitada a 3.3V">
+            <line x1="612" y1="184" x2="612" y2="162" stroke="var(--chart-3)" stroke-width="1.4" />
+            <circle class="tp-circle" cx="612" cy="150" r="12" />
+            <text class="tp-text" x="612" y="153.5" text-anchor="middle">TP4</text>
           </g>
         </svg>
       </div>
 
-      <!-- Quick Test Point Selector Strip -->
-      <div class="tp-strip">
-        <span class="lumi-body-s" style="color: var(--on-surface-variant);">Puntos de prueba (Osciloscopio):</span>
-        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--xsmall togglable" aria-pressed="false" data-tp-btn="TP1">TP1</button>
-        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--xsmall togglable" aria-pressed="false" data-tp-btn="TP2">TP2</button>
-        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--xsmall togglable" aria-pressed="false" data-tp-btn="TP3">TP3</button>
-        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--xsmall togglable" aria-pressed="false" data-tp-btn="TP4">TP4</button>
-        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--xsmall togglable" aria-pressed="false" data-tp-btn="TP5">TP5</button>
-      </div>
-    </div>
+      <!-- TARJETA DE INSPECCIÓN DE COMPONENTE / PUNTO DE PRUEBA -->
+      <div class="inspector-card" id="inspector-zone" aria-live="polite">
+        <div class="inspector-top">
+          <div class="inspector-id-row">
+            <span class="inspector-badge" id="insp-designator">MOD1</span>
+            <h3 class="lumi-headline-s" id="insp-part" style="margin: 0;">Placa Controladora JSN-SR04T</h3>
+          </div>
+          <span class="inspector-stage-tag" id="insp-stage">Etapa 1 · Sonda JSN-SR04T</span>
+        </div>
 
-    <!-- Engineering Spec Inspector Card -->
-    <div class="inspector-deck" id="inspector-zone" aria-live="polite">
-      <div class="inspector-top">
-        <div class="inspector-title-group">
-          <h2 class="lumi-headline-s" id="insp-title" style="margin: 0;">ESP32 (GPIO25 — Generador Tone Burst)</h2>
-          <span class="inspector-badge" id="insp-part">ESP32-WROOM-32</span>
+        <div class="inspector-grid">
+          <div class="inspector-cell">
+            <span class="inspector-cell-label">Valor / Modelo</span>
+            <span class="inspector-cell-value" id="insp-value">40 kHz · Salida Analógica Modificada</span>
+          </div>
+          <div class="inspector-cell">
+            <span class="inspector-cell-label">Pines y Conexión</span>
+            <span class="inspector-cell-value" id="insp-pins">5V (+5V), GND, TRIG (GPIO25), ECHO (NC), A_OUT (TP2)</span>
+          </div>
+          <div class="inspector-cell">
+            <span class="inspector-cell-label">Nodos Activos</span>
+            <span class="inspector-cell-value" id="insp-nets">+5V, GND, TRIG, A_OUT (TP2)</span>
+          </div>
         </div>
-        <span class="lumi-body-s" id="insp-stage" style="color: var(--on-surface-variant);">Etapa 1: Driver Tx (±12V)</span>
-      </div>
 
-      <div class="inspector-grid">
-        <div class="inspector-cell">
-          <span class="lumi-body-s" style="color: var(--on-surface-variant);">Valor / Parámetro</span>
-          <span class="lumi-code" id="insp-value">Burst 1 MHz (0–3.3 V)</span>
-        </div>
-        <div class="inspector-cell">
-          <span class="lumi-body-s" style="color: var(--on-surface-variant);">Pines / Conectividad</span>
-          <span class="lumi-code" id="insp-pins">GPIO25 → TP1 → U1(+)</span>
-        </div>
-        <div class="inspector-cell">
-          <span class="lumi-body-s" style="color: var(--on-surface-variant);">Señal / Función</span>
-          <span class="lumi-body-m" id="insp-role">Tren de 5–10 pulsos a 1 MHz</span>
+        <div class="inspector-desc-box">
+          <p class="lumi-body-m" id="insp-role" style="margin: 0;">Excita el transductor piezoeléctrico con ráfagas de 40 kHz tras recibir el pulso TRIG. La modificación extrae la señal de eco amplificada internamente antes del comparador digital.</p>
+          <div class="scope-strip">
+            <span class="inspector-cell-label">Verificación en Osciloscopio / Banco</span>
+            <span class="lumi-body-s" id="insp-scope" style="margin: 0;">En TP2 observar ráfaga inicial de saturación seguida de ecos de 40 kHz montados sobre un nivel DC de ≈ 2.5 V.</span>
+          </div>
         </div>
       </div>
 
-      <div class="inspector-tip">
-        <span class="lumi-body-s" style="color: var(--on-surface-variant);">Nota práctica de montaje en protoboard / PCB</span>
-        <span class="lumi-body-m" id="insp-tip">Genera el tren de pulsos de 1 MHz mediante el periférico LEDC o RMT de hardware; evita bucles por software para mantener período exacto de 1 µs.</span>
+      <div class="legend-bar">
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-swatch"></span>Señal / Control</span>
+          <span class="legend-item"><span class="legend-swatch pos"></span>Riel Positivo (+12V / +5V)</span>
+          <span class="legend-item"><span class="legend-swatch neg"></span>Riel Negativo (−12V)</span>
+          <span class="legend-item"><span class="legend-swatch tp"></span>Punto de Prueba (TP1–TP4)</span>
+        </div>
+        <span class="lumi-caption" style="font-size: 12px;">Haz clic en un símbolo o TP para inspeccionar</span>
       </div>
-    </div>
+    </section>
   </div>
 
   <script>
-    const STAGE_VIEWBOX = {
-      all: '0 0 1320 620',
-      tx: '10 10 480 555',
-      rx_amp: '490 10 460 555',
-      envelope: '952 10 360 555'
-    };
-
-    const STAGE_LABELS = {
-      tx: 'Etapa 1: Driver Tx (±12V)',
-      rx_amp: 'Etapa 2: Amplificador Rx (60 dB)',
-      envelope: 'Etapa 3: Envolvente y ESP32',
-      all: 'Alimentación General'
-    };
-
-    const ITEMS_DATA = {
-      ESP32_TX: {
-        title: 'ESP32 (GPIO25 — Generador Tone Burst)',
-        partNumber: 'ESP32-WROOM-32',
-        value: 'Burst 1 MHz (0–3.3 V)',
-        pins: 'GPIO25 → TP1 → U1(+)',
-        role: 'Tren de 5–10 pulsos a 1 MHz',
-        stage: 'tx',
-        nets: ['TP1_TX'],
-        tip: 'Genera el tren de pulsos de 1 MHz mediante el periférico LEDC o RMT de hardware; evita bucles por software para mantener período exacto de 1 µs.'
+    const ITEMS = {
+      PROBE1: {
+        designator: 'PROBE1',
+        partNumber: 'Transductor Ultrasónico Impermeable JSN-SR04T',
+        value: '40 kHz · Cable Coaxial 2.5 m',
+        stageKey: 'jsn_probe',
+        stageLabel: 'Etapa 1 · Sonda JSN-SR04T',
+        pins: 'Vivo coaxial (Tx/Rx piezo) · Malla blindaje (GND)',
+        netsLabel: 'Coaxial JSN-SR04T ↔ MOD1',
+        nets: ['net_coax'],
+        role: 'Transductor piezoeléctrico sellado herméticamente que emite pulsos acústicos de 40 kHz y convierte los ecos reflejados por interfases acústicas en voltaje analógico.',
+        scopeReading: 'Pulso de excitación de alto voltaje durante el disparo seguido de ecos en el rango de milivoltios.'
       },
-      R1: {
-        title: 'R1 (Divisor de Referencia Superior)',
-        partNumber: 'Resistor 1/4W 1%',
-        value: '10 kΩ',
-        pins: '+3.3V → R1 → U1(−)',
-        role: 'Fija umbral Vref = +1.65 V',
-        stage: 'tx',
-        nets: ['VREF_1V65'],
-        tip: 'Usa tolerancia del 1% junto con R2 para centrar exactamente el punto de disparo a mitad de la excursión lógica de 3.3 V del ESP32.'
-      },
-      R2: {
-        title: 'R2 (Divisor de Referencia Inferior)',
-        partNumber: 'Resistor 1/4W 1%',
-        value: '10 kΩ',
-        pins: 'U1(−) → R2 → GND',
-        role: 'Completa divisor a +1.65 V',
-        stage: 'tx',
-        nets: ['VREF_1V65'],
-        tip: 'Puedes añadir un capacitor de 10 nF en paralelo con R2 para filtrar ruido digital proveniente del riel de +3.3 V del ESP32.'
-      },
-      U1: {
-        title: 'U1 (Comparador de Alta Velocidad)',
-        partNumber: 'LM311P / LM311N',
-        value: '±12 V (t_resp 165 ns)',
-        pins: 'Pin 2(+), Pin 3(−), Pin 7(Out), Pin 8(+12V), Pin 4(-12V), Pin 1(GND)',
-        role: 'Traslación lógica 3.3 V a ±12 V',
-        stage: 'tx',
-        nets: ['TP1_TX', 'VREF_1V65', 'COMP_OUT', 'VCC_12V', 'VEE_12V', 'GND'],
-        tip: 'Conecta el pin 1 (GND del emisor interno) a masa para que la salida colector abierto conmute entre -12 V y +12 V (vía R3).'
-      },
-      R3: {
-        title: 'R3 (Resistor Pull-Up de Salida)',
-        partNumber: 'Resistor 1/4W',
-        value: '1 kΩ',
-        pins: '+12V → R3 → U1(Pin 7)',
-        role: 'Polariza flanco positivo a +12 V',
-        stage: 'tx',
-        nets: ['COMP_OUT', 'VCC_12V'],
-        tip: 'Un valor de 1 kΩ garantiza tiempos de subida rápidos (< 50 ns) contra la capacitancia de base de Q1 y Q2 sin exceder la corriente del LM311.'
-      },
-      Q1: {
-        title: 'Q1 (Transistor Push NPN)',
-        partNumber: '2N2222A',
-        value: 'NPN (Ic max 800 mA)',
-        pins: 'C: +12V, B: U1_OUT, E: R4',
-        role: 'Suministra semiciclo positivo (+11.3 V)',
-        stage: 'tx',
-        nets: ['COMP_OUT', 'VCC_12V', 'DRV_EMIT'],
-        tip: 'Verifica el patillaje E-B-C (TO-92) o E-B-C metálico (TO-18) antes de energizar; invertir colector y emisor degrada la ganancia de corriente.'
-      },
-      Q2: {
-        title: 'Q2 (Transistor Pull PNP)',
-        partNumber: '2N2907A',
-        value: 'PNP (Ic max -600 mA)',
-        pins: 'C: -12V, B: U1_OUT, E: R4',
-        role: 'Suministra semiciclo negativo (-11.3 V)',
-        stage: 'tx',
-        nets: ['COMP_OUT', 'VEE_12V', 'DRV_EMIT'],
-        tip: 'Trabaja en configuración seguidor de emisor complementario (clase B) con Q1, evitando conducción cruzada simultánea durante los flancos.'
-      },
-      R4: {
-        title: 'R4 (Amortiguamiento y Protección)',
-        partNumber: 'Resistor 1/2W',
-        value: '100 Ω',
-        pins: 'Emisores Q1/Q2 → R4 → TP2',
-        role: 'Limita picos de corriente capacitiva',
-        stage: 'tx',
-        nets: ['DRV_EMIT', 'TP2_PZT1'],
-        tip: 'Un cristal piezoeléctrico de 1 MHz presenta ~1–2 nF de capacitancia estática; R4 limita los picos transitorios a ~120 mA y amortigua oscilaciones.'
-      },
-      PZT1: {
-        title: 'PZT1 (Transductor Piezoeléctrico Emisor)',
-        partNumber: 'Disco Piezo 1 MHz',
-        value: 'f_res = 1.0 MHz',
-        pins: 'TP2 ↔ GND',
-        role: 'Convierte pulsos ±12 V en onda acústica',
-        stage: 'tx',
-        nets: ['TP2_PZT1', 'GND', 'ACOUSTIC'],
-        tip: 'Usa cable coaxial corto (RG-174) con malla a GND y gel acoplante ultrasónico en la interfaz acústica hacia PZT2.'
-      },
-      PZT2: {
-        title: 'PZT2 (Transductor Piezoeléctrico Receptor)',
-        partNumber: 'Disco Piezo 1 MHz',
-        value: 'f_res = 1.0 MHz (1–20 mVpp)',
-        pins: 'GND ↔ TP3',
-        role: 'Convierte eco acústico en señal eléctrica',
-        stage: 'rx_amp',
-        nets: ['TP3_PZT2', 'GND', 'ACOUSTIC'],
-        tip: 'Mantén PZT2 físicamente separado de la línea de excitación de PZT1 para minimizar el acoplamiento electromagnético directo (crosstalk).'
+      MOD1: {
+        designator: 'MOD1',
+        partNumber: 'Placa Controladora JSN-SR04T',
+        value: '40 kHz · Salida Analógica Modificada',
+        stageKey: 'jsn_probe',
+        stageLabel: 'Etapa 1 · Sonda JSN-SR04T',
+        pins: '5V (+5V), GND, TRIG (GPIO25), ECHO (NC), A_OUT (TP2)',
+        netsLabel: '+5V, GND, TRIG, A_OUT (TP2)',
+        nets: ['net_coax', 'net_5v', 'net_gnd', 'net_trig', 'net_analog_raw'],
+        role: 'Excita el transductor piezoeléctrico con ráfagas de 40 kHz tras recibir el pulso TRIG. La modificación extrae la señal de eco amplificada internamente antes del comparador digital.',
+        scopeReading: 'En TP2 observar ráfaga inicial de saturación seguida de ecos de 40 kHz montados sobre un nivel DC de ≈ 2.5 V.'
       },
       C1: {
-        title: 'C1 (Capacitor de Acoplamiento AC)',
-        partNumber: 'Cerámico C0G / NP0',
-        value: '1 nF',
-        pins: 'TP3 → C1 → U2(+)',
-        role: 'Bloquea offset DC (f_c = 106 kHz)',
-        stage: 'rx_amp',
-        nets: ['TP3_PZT2', 'HPF_OUT'],
-        tip: 'Forma junto con R5 un filtro pasa-altas de primer orden (f_c = 1 / (2π · 1.5kΩ · 1nF) ≈ 106 kHz) que atenúa vibraciones mecánicas de baja frecuencia.'
+        designator: 'C1',
+        partNumber: 'Capacitor Cerámico de Acoplamiento AC',
+        value: '10 nF · 50 V (NP0 / X7R)',
+        stageKey: 'amp_tl082',
+        stageLabel: 'Etapa 2 · Amplificador TL082',
+        pins: 'Terminal 1: TP2 (A_OUT) · Terminal 2: Nodo HP / U1A Pin 3',
+        netsLabel: 'A_OUT (TP2) → Filtro HP',
+        nets: ['net_analog_raw', 'net_hp_in'],
+        role: 'Bloquea el desplazamiento DC de 2.5 V proveniente de la placa JSN-SR04T y forma junto con R1 un filtro pasa-altas con frecuencia de corte fc = 15.9 kHz.',
+        scopeReading: 'Entrada con offset de 2.5 V DC; salida centrada en 0 V respecto a GND sin componente continua.'
       },
-      R5: {
-        title: 'R5 (Resistor de Retorno y Filtro HPF)',
-        partNumber: 'Resistor 1/4W',
-        value: '1.5 kΩ',
-        pins: 'U2(+) → R5 → GND',
-        role: 'Retorno corriente bias + polo 106 kHz',
-        stage: 'rx_amp',
-        nets: ['HPF_OUT', 'GND'],
-        tip: 'Proporciona camino a tierra para las corrientes de polarización de entrada del LM318 evitando saturación del preamplificador.'
+      R1: {
+        designator: 'R1',
+        partNumber: 'Resistor de Referencia Pasa-Altas',
+        value: '1 kΩ · 1/4 W · 1%',
+        stageKey: 'amp_tl082',
+        stageLabel: 'Etapa 2 · Amplificador TL082',
+        pins: 'Terminal 1: Nodo HP / U1A Pin 3 (+) · Terminal 2: GND',
+        netsLabel: 'Filtro HP → GND',
+        nets: ['net_hp_in', 'net_gnd'],
+        role: 'Fija la referencia a 0 V para la entrada no inversora de U1A y establece junto con C1 (10 nF) el polo del filtro pasa-altas de 15.9 kHz para rechazar ruido de baja frecuencia.',
+        scopeReading: 'Señal bipolar centrada en 0 V con atenuación de ruido < 15.9 kHz.'
       },
-      U2: {
-        title: 'U2 (Primera Etapa Preamplificador)',
-        partNumber: 'LM318N (GBW 15 MHz)',
-        value: 'Ganancia Av1 = 34x (30.6 dB)',
-        pins: 'Pin 3(+), Pin 2(−), Pin 6(Out), ±12V',
-        role: 'Amplifica señal débil de PZT2 a 1 MHz',
-        stage: 'rx_amp',
-        nets: ['HPF_OUT', 'U2_FB', 'U2_OUT', 'VCC_12V', 'VEE_12V'],
-        tip: 'El LM318 posee un Slew Rate de 70 V/µs, indispensable para amplificar 1 MHz sin distorsión triangular (a diferencia del LM741).'
+      U1A: {
+        designator: 'U1A',
+        partNumber: 'Amplificador Operacional Dual JFET TL082 (Sección A)',
+        value: 'Av = 1 + (RV1 / R2) = 1 a 6 V/V',
+        stageKey: 'amp_tl082',
+        stageLabel: 'Etapa 2 · Amplificador TL082',
+        pins: 'Pin 3 (+): Filtro HP · Pin 2 (−): R2/RV1 · Pin 1 (OUT): TP3 · Pin 8: +12V · Pin 4: −12V',
+        netsLabel: '+12V, −12V, HP_IN, U1A_INV, TP3',
+        nets: ['net_hp_in', 'net_u1a_inv', 'net_tp3', 'net_vcc_pos', 'net_vcc_neg'],
+        role: 'Amplificador no inversor de alta impedancia de entrada y alto Slew Rate (13 V/μs), alimentado simétricamente a ±12 V DC para amplificar los ecos ultrasónicos de 40 kHz sin recorte.',
+        scopeReading: 'En Pin 1 (TP3) se observa la portadora de 40 kHz amplificada bipolarmente alrededor de 0 V.'
       },
-      R6: {
-        title: 'R6 (Resistor a Tierra Etapa 1)',
-        partNumber: 'Resistor 1/4W 1%',
-        value: '1 kΩ',
-        pins: 'U2(−) → R6 → GND',
-        role: 'Fija denominador de Av1 = 1 + R7/R6',
-        stage: 'rx_amp',
-        nets: ['U2_FB', 'GND'],
-        tip: 'Mantén cortas las pistas alrededor del nodo inversor (pin 2) para evitar oscilaciones parásitas de alta frecuencia.'
-      },
-      R7: {
-        title: 'R7 (Resistor de Realimentación Etapa 1)',
-        partNumber: 'Resistor 1/4W 1%',
-        value: '33 kΩ',
-        pins: 'U2(Out) → R7 → U2(−)',
-        role: 'Establece ganancia fija 1 + 33k/1k = 34',
-        stage: 'rx_amp',
-        nets: ['U2_FB', 'U2_OUT'],
-        tip: 'Con Av1 = 34x, el ancho de banda efectivo de esta etapa es ~440 kHz–1.2 MHz suficiente para portadora de 1 MHz.'
-      },
-      U3: {
-        title: 'U3 (Segunda Etapa Ganancia Variable)',
-        partNumber: 'LM318N (GBW 15 MHz)',
-        value: 'Av2 = 11x a 61x (Total ~60 dB)',
-        pins: 'Pin 3(+), Pin 2(−), Pin 6(TP4), ±12V',
-        role: 'Ajusta amplitud óptima antes de rectificar',
-        stage: 'rx_amp',
-        nets: ['U2_OUT', 'U3_FB', 'TP4_AMP', 'VCC_12V', 'VEE_12V'],
-        tip: 'Ajusta la ganancia total entre 374x (~51 dB) y 2074x (~66 dB) para llevar el eco recibido a ~2.5 V pico sin recortar en ±11 V.'
-      },
-      R8: {
-        title: 'R8 (Resistor a Tierra Etapa 2)',
-        partNumber: 'Resistor 1/4W 1%',
-        value: '1 kΩ',
-        pins: 'U3(−) → R8 → GND',
-        role: 'Fija denominador de Av2 = 1 + (R9+RV1)/R8',
-        stage: 'rx_amp',
-        nets: ['U3_FB', 'GND'],
-        tip: 'Coloca R8 físicamente pegado al pin 2 del segundo LM318.'
-      },
-      R9: {
-        title: 'R9 (Ganancia Mínima Etapa 2)',
-        partNumber: 'Resistor 1/4W',
-        value: '10 kΩ',
-        pins: 'U3(−) → R9 → RV1',
-        role: 'Garantiza ganancia mínima de 11x',
-        stage: 'rx_amp',
-        nets: ['U3_FB'],
-        tip: 'Evita que el lazo de realimentación quede en cortocircuito (ganancia unitaria inestable) cuando RV1 se ajusta a 0 Ω.'
+      R2: {
+        designator: 'R2',
+        partNumber: 'Resistor de Ganancia a Tierra',
+        value: '10 kΩ · 1/4 W · 1%',
+        stageKey: 'amp_tl082',
+        stageLabel: 'Etapa 2 · Amplificador TL082',
+        pins: 'Terminal 1: U1A Pin 2 (−) · Terminal 2: GND',
+        netsLabel: 'U1A_INV → GND',
+        nets: ['net_u1a_inv', 'net_gnd'],
+        role: 'Establece el denominador de la ganancia de voltaje no inversora Av = 1 + (RV1 / R2) de la primera etapa amplificadora.',
+        scopeReading: 'Señal idéntica a la entrada no inversora Pin 3 por tierra virtual entre pines 2 y 3.'
       },
       RV1: {
-        title: 'RV1 (Potenciómetro de Ajuste de Eco)',
-        partNumber: 'Trimmer Multivuelta 3296W',
-        value: '50 kΩ',
-        pins: 'R9 → RV1 → TP4',
-        role: 'Calibración fina de sensibilidad Rx',
-        stage: 'rx_amp',
-        nets: ['U3_FB', 'TP4_AMP'],
-        tip: 'Usa un trimmer multivuelta cermet en lugar de potenciómetro de carbón grande para minimizar inductancia parásita a 1 MHz.'
+        designator: 'RV1',
+        partNumber: 'Potenciómetro Multivuelta de Ganancia',
+        value: '50 kΩ Lineal (Ajuste de Sensibilidad)',
+        stageKey: 'amp_tl082',
+        stageLabel: 'Etapa 2 · Amplificador TL082',
+        pins: 'Terminal 1: U1A Pin 2 (−) · Cursor/Terminal 2: U1A Pin 1 (TP3)',
+        netsLabel: 'U1A_INV ↔ TP3',
+        nets: ['net_u1a_inv', 'net_tp3'],
+        role: 'Ajusta manualmente la ganancia del eco ultrasónico entre 1× (0 Ω) y 6× (50 kΩ) para compensar la atenuación acústica según la profundidad del medio.',
+        scopeReading: 'Girar el cursor incrementa proporcionalmente la amplitud pico a pico en TP3.'
       },
-      R10: {
-        title: 'R10 (Entrada Rectificador de Precisión)',
-        partNumber: 'Resistor 1/4W 1%',
-        value: '2.2 kΩ',
-        pins: 'TP4 → R10 → U4(−)',
-        role: 'Convierte voltaje TP4 en corriente',
-        stage: 'envelope',
-        nets: ['TP4_AMP', 'U4_SUM'],
-        tip: 'Pareado con R11 (2.2 kΩ) proporciona ganancia unitaria inversora para los semiciclos negativos sin caída de umbral de diodo.'
+      R3: {
+        designator: 'R3',
+        partNumber: 'Resistor de Entrada al Rectificador Activo',
+        value: '10 kΩ · 1/4 W · 1%',
+        stageKey: 'env_esp32',
+        stageLabel: 'Etapa 3 · Envolvente y ESP32',
+        pins: 'Terminal 1: TP3 (Salida U1A) · Terminal 2: U1B Pin 6 (−)',
+        netsLabel: 'TP3 → U1B_INV',
+        nets: ['net_tp3', 'net_u1b_inv'],
+        role: 'Convierte el voltaje bipolar proveniente de TP3 en corriente de entrada hacia el nodo sumador inversor del rectificador de precisión U1B.',
+        scopeReading: 'Extremo izquierdo: señal bipolar TP3; extremo derecho (Pin 6): tierra virtual a 0 V.'
       },
-      U4: {
-        title: 'U4 (Amplificador Rectificador Precisión)',
-        partNumber: 'LM318N',
-        value: 'Rectificador media onda activo',
-        pins: 'Pin 2(−), Pin 3(GND), Pin 6(D1/D2), ±12V',
-        role: 'Elimina caída de 0.7 V de los diodos',
-        stage: 'envelope',
-        nets: ['U4_SUM', 'U4_OUT', 'GND', 'VCC_12V', 'VEE_12V'],
-        tip: 'Permite detectar ecos ultrasónicos pequeños (< 300 mV) que un diodo pasivo simple bloquearía por completo.'
+      U1B: {
+        designator: 'U1B',
+        partNumber: 'Amplificador Operacional Dual JFET TL082 (Sección B)',
+        value: 'Rectificador Activo de Precisión',
+        stageKey: 'env_esp32',
+        stageLabel: 'Etapa 3 · Envolvente y ESP32',
+        pins: 'Pin 5 (+): GND · Pin 6 (−): R3/D1/R4 · Pin 7 (OUT): Ánodo D2 / Cátodo D1',
+        netsLabel: 'U1B_INV, GND, U1B_OUT',
+        nets: ['net_u1b_inv', 'net_gnd', 'net_u1b_out'],
+        role: 'Elimina la caída de umbral de 0.7 V de los diodos mediante realimentación negativa, permitiendo rectificar ecos débiles de 40 kHz con precisión lineal.',
+        scopeReading: 'En Pin 7 se observan pulsos con saltos rápidos de ±0.7 V compensando la conducción de D1 y D2.'
       },
       D1: {
-        title: 'D1 (Diodo de Sujeción en Lazo)',
-        partNumber: '1N4148 (trr = 4 ns)',
-        value: 'Conmutación rápida',
-        pins: 'Ánodo: U4(Out), Cátodo: U4(−)',
-        role: 'Evita saturación negativa de U4',
-        stage: 'envelope',
-        nets: ['U4_SUM', 'U4_OUT'],
-        tip: 'Usa exclusivamente diodos rápidos de señal (1N4148); los diodos rectificadores 1N4007 son demasiado lentos para 1 MHz.'
+        designator: 'D1',
+        partNumber: 'Diodo de Conmutación Rápida 1N4148',
+        value: '75 V · trr = 4 ns',
+        stageKey: 'env_esp32',
+        stageLabel: 'Etapa 3 · Envolvente y ESP32',
+        pins: 'Ánodo: U1B Pin 6 (−) · Cátodo: U1B Pin 7 (OUT)',
+        netsLabel: 'U1B_INV ↔ U1B_OUT',
+        nets: ['net_u1b_inv', 'net_u1b_out'],
+        role: 'Conduce durante los semiciclos positivos de entrada (cuando Pin 7 baja a −0.7 V), evitando que U1B entre en saturación negativa y manteniendo alta velocidad a 40 kHz.',
+        scopeReading: 'Mantiene cerrado el lazo de realimentación durante el semiciclo inactivo.'
       },
       D2: {
-        title: 'D2 (Diodo Rectificador de Salida)',
-        partNumber: '1N4148 (trr = 4 ns)',
-        value: 'Conmutación rápida',
-        pins: 'Ánodo: U4(Out), Cátodo: R11/R12',
-        role: 'Conduce semiciclo rectificado positivo',
-        stage: 'envelope',
-        nets: ['U4_OUT', 'RECT_OUT'],
-        tip: 'Entrega pulsos unipolares positivos hacia el filtro de envolvente RC.'
+        designator: 'D2',
+        partNumber: 'Diodo Rectificador Rápido 1N4148',
+        value: '75 V · trr = 4 ns',
+        stageKey: 'env_esp32',
+        stageLabel: 'Etapa 3 · Envolvente y ESP32',
+        pins: 'Ánodo: U1B Pin 7 (OUT) · Cátodo: R4 / R5',
+        netsLabel: 'U1B_OUT → RECT_OUT',
+        nets: ['net_u1b_out', 'net_rect_out'],
+        role: 'Conduce durante los semiciclos negativos de entrada (cuando Pin 7 sube), entregando una señal rectificada positiva de ganancia unitaria (R4/R3 = 1).',
+        scopeReading: 'En el cátodo de D2 aparecen únicamente semiciclos positivos de 40 kHz sin pérdida de umbral.'
       },
-      R11: {
-        title: 'R11 (Realimentación de Precisión)',
-        partNumber: 'Resistor 1/4W 1%',
-        value: '2.2 kΩ',
-        pins: 'Cátodo D2 → R11 → U4(−)',
-        role: 'Cierra lazo activo en semiciclo positivo',
-        stage: 'envelope',
-        nets: ['RECT_OUT', 'U4_SUM'],
-        tip: 'Igualar R11 = R10 = 2.2 kΩ asegura ganancia exacta de -1.0 en la media onda rectificada.'
+      R4: {
+        designator: 'R4',
+        partNumber: 'Resistor de Realimentación de Precisión',
+        value: '10 kΩ · 1/4 W · 1%',
+        stageKey: 'env_esp32',
+        stageLabel: 'Etapa 3 · Envolvente y ESP32',
+        pins: 'Terminal 1: Cátodo D2 · Terminal 2: U1B Pin 6 (−)',
+        netsLabel: 'RECT_OUT → U1B_INV',
+        nets: ['net_rect_out', 'net_u1b_inv'],
+        role: 'Cierra el lazo de realimentación sobre D2 fijando la ganancia del rectificador en |Av| = R4 / R3 = 10 kΩ / 10 kΩ = 1.0.',
+        scopeReading: 'Garantiza simetría exacta entre la envolvente rectificada y la amplitud pico de TP3.'
       },
-      R12: {
-        title: 'R12 (Resistor Filtro Pasabajas Envolvente)',
-        partNumber: 'Resistor 1/4W',
-        value: '1 kΩ',
-        pins: 'Cátodo D2 → R12 → TP5',
-        role: 'Carga C2 para extraer envolvente (159 kHz)',
-        stage: 'envelope',
-        nets: ['RECT_OUT', 'TP5_ENV'],
-        tip: 'Con C2 = 1 nF establece f_c ≈ 159 kHz: suaviza la portadora de 1 MHz pero conserva el perfil temporal del paquete de eco.'
+      R5: {
+        designator: 'R5',
+        partNumber: 'Resistor Serie del Detector de Envolvente',
+        value: '1 kΩ · 1/4 W',
+        stageKey: 'env_esp32',
+        stageLabel: 'Etapa 3 · Envolvente y ESP32',
+        pins: 'Terminal 1: Cátodo D2 · Terminal 2: Nodo TP4 (C2 / R6 / DZ1)',
+        netsLabel: 'RECT_OUT → TP4',
+        nets: ['net_rect_out', 'net_tp4'],
+        role: 'Controla el tiempo de carga rápida (τ_carga = R5 · C2 = 47 μs) del capacitor C2 y limita la corriente hacia el diodo Zener DZ1.',
+        scopeReading: 'Permite seguir envolventes acústicas rápidas sin sobrecargar la salida de U1B.'
       },
       C2: {
-        title: 'C2 (Capacitor Filtro Envolvente)',
-        partNumber: 'Cerámico 1 nF',
-        value: '1 nF',
-        pins: 'TP5 ↔ GND',
-        role: 'Retiene pico de envolvente entre ciclos',
-        stage: 'envelope',
-        nets: ['TP5_ENV', 'GND'],
-        tip: 'Si el rizado a 1 MHz sigue visible en TP5, puedes subir C2 a 2.2 nF sin perder resolución de tiempo de vuelo (ToF).'
+        designator: 'C2',
+        partNumber: 'Capacitor de Retención de Envolvente',
+        value: '47 nF · Cerámico / Película',
+        stageKey: 'env_esp32',
+        stageLabel: 'Etapa 3 · Envolvente y ESP32',
+        pins: 'Terminal 1: Nodo TP4 · Terminal 2: GND',
+        netsLabel: 'TP4 → GND',
+        nets: ['net_tp4', 'net_gnd'],
+        role: 'Filtra la portadora de 40 kHz (fc = 3.4 kHz con R5 = 1 kΩ) reteniendo los picos sucesivos para extraer la envolvente suave del eco Modo A.',
+        scopeReading: 'Suaviza los ciclos de 25 μs (40 kHz) entregando pulsos de envolvente limpios al ADC.'
       },
-      R13: {
-        title: 'R13 (Resistor de Descarga / Bleed)',
-        partNumber: 'Resistor 1/4W',
-        value: '4.7 kΩ',
-        pins: 'TP5 ↔ GND',
-        role: 'Descarga C2 tras finalizar el eco',
-        stage: 'envelope',
-        nets: ['TP5_ENV', 'GND'],
-        tip: 'Define una constante de tiempo de caída τ = 4.7 kΩ · 1 nF = 4.7 µs para detectar ecos múltiples cercanos.'
+      R6: {
+        designator: 'R6',
+        partNumber: 'Resistor de Descarga de Envolvente',
+        value: '10 kΩ · 1/4 W',
+        stageKey: 'env_esp32',
+        stageLabel: 'Etapa 3 · Envolvente y ESP32',
+        pins: 'Terminal 1: Nodo TP4 · Terminal 2: GND',
+        netsLabel: 'TP4 → GND',
+        nets: ['net_tp4', 'net_gnd'],
+        role: 'Define la constante de descarga de C2 (τ_descarga = R6 · C2 = 470 μs), permitiendo distinguir ecos cercanos separados por pocos milímetros.',
+        scopeReading: 'Evita que el voltaje en TP4 quede retenido indefinidamente tras el primer eco.'
       },
       DZ1: {
-        title: 'DZ1 (Diodo Zener de Protección ADC)',
-        partNumber: '1N4728A',
-        value: 'Vz = 3.3 V (1 W)',
-        pins: 'Cátodo: TP5, Ánodo: GND',
-        role: 'Recorta sobretensiones > 3.3 V para ESP32',
-        stage: 'envelope',
-        nets: ['TP5_ENV', 'GND'],
-        tip: 'Protege el pin GPIO34 del ESP32 contra saturaciones de la etapa de ±12 V cuando se ajusta RV1 al máximo.'
+        designator: 'DZ1',
+        partNumber: 'Diodo Zener de Protección ADC 1N4728A',
+        value: 'Vz = 3.3 V · 1 W',
+        stageKey: 'env_esp32',
+        stageLabel: 'Etapa 3 · Envolvente y ESP32',
+        pins: 'Cátodo: Nodo TP4 / GPIO34 · Ánodo: GND',
+        netsLabel: 'TP4 → GND (Sujeción 3.3V)',
+        nets: ['net_tp4', 'net_gnd'],
+        role: 'Recorta cualquier pico de voltaje superior a 3.3 V (como el pulso inicial de disparo de alta amplitud) protegiendo el pin analógico GPIO34 del ESP32.',
+        scopeReading: 'Limita el techo máximo en TP4 a 3.3 V independientemente de la ganancia de RV1.'
       },
-      ESP32_RX: {
-        title: 'ESP32 (GPIO34 — Lectura ADC Envolvente)',
-        partNumber: 'ESP32-WROOM-32',
-        value: 'ADC1_CH6 (0–3.3 V, 12 bits)',
-        pins: 'TP5 → GPIO34 (GND común)',
-        role: 'Digitaliza envolvente y calcula ToF',
-        stage: 'envelope',
-        nets: ['TP5_ENV', 'GND'],
-        tip: 'GPIO34 es un pin solo de entrada (sin pull-up/pull-down internos) del ADC1, ideal porque no entra en conflicto con el Wi-Fi del ESP32.'
+      ESP32: {
+        designator: 'ESP32',
+        partNumber: 'Microcontrolador ESP32 DevKit V1',
+        value: 'ADC1_CH6 (12 bits) + Timer TRIG',
+        stageKey: 'env_esp32',
+        stageLabel: 'Etapa 3 · Envolvente y ESP32',
+        pins: 'GPIO25: Salida TRIG · GPIO34: Entrada ADC desde TP4 · GND · USB UART',
+        netsLabel: 'TRIG, TP4 (GPIO34), GND, USB',
+        nets: ['net_trig', 'net_tp4', 'net_gnd', 'net_usb'],
+        role: 'Genera el pulso de disparo de 10 μs en GPIO25, digitaliza la envolvente en GPIO34 a alta velocidad y transmite las tramas Modo A por USB hacia LabVIEW.',
+        scopeReading: 'Muestrea la ventana de tiempo de vuelo (ToF) y envía los vectores de amplitud vs. profundidad.'
       },
-      C_DEC: {
-        title: 'C_dec (Capacitores de Desacoplo de Rieles)',
-        partNumber: '8 × Cerámico 100 nF (50 V)',
-        value: '100 nF en +12V y -12V por IC',
-        pins: '+12V ↔ GND y -12V ↔ GND en U1..U4',
-        role: 'Estabiliza rieles frente a conmutación 1 MHz',
-        stage: 'all',
-        nets: ['VCC_12V', 'VEE_12V', 'GND'],
-        tip: 'Indispensable soldarlos o insertarlos a menos de 5 mm de los pines de alimentación de cada LM311 y LM318 para evitar auto-oscilación.'
+      LABVIEW: {
+        designator: 'LabVIEW',
+        partNumber: 'Instrumento Virtual de Visualización Modo A',
+        value: 'Comunicación Serial USB (VISA)',
+        stageKey: 'env_esp32',
+        stageLabel: 'Etapa 3 · Envolvente y ESP32',
+        pins: 'Puerto COM USB ↔ ESP32 UART',
+        netsLabel: 'Bus Serial USB',
+        nets: ['net_usb'],
+        role: 'Recibe los vectores digitalizados por el ESP32, convierte el tiempo de vuelo a distancia (d = v·t / 2) y grafica el A-Scan en tiempo real.',
+        scopeReading: 'Visualización en PC de picos de amplitud de eco frente a profundidad en milímetros.'
       },
       TP1: {
-        title: 'TP1 (Punto de Prueba: Disparo ESP32)',
-        partNumber: 'Terminal de Prueba',
-        value: 'Onda cuadrada 0 V a +3.3 V @ 1 MHz',
-        pins: 'Nodo GPIO25 → U1 Pin 2(+)',
-        role: 'Referencia de tiempo t = 0 (Tone Burst)',
-        stage: 'tx',
-        nets: ['TP1_TX'],
-        tip: 'Conecta el canal 1 (CH1) del osciloscopio en TP1 como fuente de Trigger en flanco de subida (~1.6 V).'
+        designator: 'TP1',
+        partNumber: 'Punto de Prueba 1 — Disparo (TRIG)',
+        value: 'Pulso Digital TTL 3.3 V · 10 μs',
+        stageKey: 'jsn_probe',
+        stageLabel: 'Etapa 1 · Sonda JSN-SR04T',
+        pins: 'Conectado entre ESP32 GPIO25 y MOD1 TRIG',
+        netsLabel: 'Red TRIG',
+        nets: ['net_trig'],
+        role: 'Permite verificar la frecuencia de repetición de pulsos (PRF) y sincronizar el disparo externo (Trigger) del osciloscopio.',
+        scopeReading: 'Pulso cuadrado de 0 V a 3.3 V de 10 μs de ancho cada 20–50 ms.'
       },
       TP2: {
-        title: 'TP2 (Punto de Prueba: Excitación PZT1)',
-        partNumber: 'Terminal de Prueba',
-        value: 'Pulso bipolar ±11.3 V @ 1 MHz',
-        pins: 'Nodo R4 → Transductor PZT1',
-        role: 'Verifica conmutación push-pull Q1/Q2',
-        stage: 'tx',
-        nets: ['TP2_PZT1'],
-        tip: 'Usa sonda en modo 10X. Observa el anillo amortiguado (ring-down) natural del cristal piezoeléctrico tras finalizar el burst.'
+        designator: 'TP2',
+        partNumber: 'Punto de Prueba 2 — Salida Analógica Cruda',
+        value: 'Portadora 40 kHz + Offset 2.5 V DC',
+        stageKey: 'jsn_probe',
+        stageLabel: 'Etapa 1 · Sonda JSN-SR04T',
+        pins: 'Conectado entre MOD1 A_OUT y entrada de C1',
+        netsLabel: 'Red A_OUT (TP2)',
+        nets: ['net_analog_raw'],
+        role: 'Verifica que la extracción analógica interna de la placa JSN-SR04T entrega los ecos ultrasónicos antes del filtrado.',
+        scopeReading: 'Señal de 40 kHz montada sobre 2.5 V DC; amplitud típica de 50 mVpp a 400 mVpp.'
       },
       TP3: {
-        title: 'TP3 (Punto de Prueba: Eco Crudo PZT2)',
-        partNumber: 'Terminal de Prueba',
-        value: '1 mVpp – 25 mVpp @ 1 MHz',
-        pins: 'Transductor PZT2 → C1',
-        role: 'Señal acústica recibida antes de amplificar',
-        stage: 'rx_amp',
-        nets: ['TP3_PZT2'],
-        tip: 'Señal muy débil: utiliza acoplamiento AC en el osciloscopio (5 mV/div) y masa corta con resorte en la sonda.'
+        designator: 'TP3',
+        partNumber: 'Punto de Prueba 3 — Eco Amplificado Bipolar',
+        value: 'Portadora 40 kHz · ±12 V Rieles',
+        stageKey: 'amp_tl082',
+        stageLabel: 'Etapa 2 · Amplificador TL082',
+        pins: 'Conectado en U1A Pin 1 (Salida TL082-A)',
+        netsLabel: 'Red TP3',
+        nets: ['net_tp3'],
+        role: 'Permite calibrar el potenciómetro RV1 observando la amplificación lineal de los ecos sin offset DC y sin saturación.',
+        scopeReading: 'Onda senoidal amortiguada de 40 kHz centrada en 0 V, ajustable hasta ±3 V pico.'
       },
       TP4: {
-        title: 'TP4 (Punto de Prueba: Salida Amplificada)',
-        partNumber: 'Terminal de Prueba',
-        value: '0.5 Vpp – 5 Vpp @ 1 MHz (sin recortar)',
-        pins: 'Salida U3 Pin 6 → R10',
-        role: 'Verifica ganancia de 60 dB sin saturación',
-        stage: 'rx_amp',
-        nets: ['TP4_AMP'],
-        tip: 'Gira RV1 observando TP4 hasta lograr ~3 V pico en el eco principal sin que los picos se aplanen en ±11 V.'
-      },
-      TP5: {
-        title: 'TP5 (Punto de Prueba: Envolvente Limitada)',
-        partNumber: 'Terminal de Prueba',
-        value: 'Pulso positivo 0 V – 3.3 V (Envolvente)',
-        pins: 'Salida Filtro LPF → DZ1 → GPIO34',
-        role: 'Señal lista para muestreo ADC del ESP32',
-        stage: 'envelope',
-        nets: ['TP5_ENV'],
-        tip: 'Mide en CH2 del osciloscopio el retardo Δt entre el inicio del burst en TP1 y el flanco de la envolvente en TP5 (ToF).'
+        designator: 'TP4',
+        partNumber: 'Punto de Prueba 4 — Envolvente Rectificada',
+        value: 'Pulso Unipolar 0 – 3.3 V (Protegido)',
+        stageKey: 'env_esp32',
+        stageLabel: 'Etapa 3 · Envolvente y ESP32',
+        pins: 'Conectado en C2/R6/DZ1 hacia ESP32 GPIO34',
+        netsLabel: 'Red TP4 (Entrada ADC)',
+        nets: ['net_tp4'],
+        role: 'Confirma la demodulación correcta de la envolvente Modo A y la sujeción segura de voltaje por DZ1 antes de entrar al ESP32.',
+        scopeReading: 'Picos positivos limpios sin portadora de 40 kHz, estrictamente acotados entre 0 V y 3.3 V.'
       }
     };
 
     const state = {
-      activeStage: 'all',
-      selectedKey: 'ESP32_TX'
+      stage: 'all',
+      selectedId: 'MOD1'
     };
 
-    const svgEl = document.getElementById('schematic-svg');
-    const stageBtns = document.querySelectorAll('[data-stage]');
-    const compGroups = document.querySelectorAll('.comp-group');
-    const tpGroups = document.querySelectorAll('.tp-group');
-    const tpStripBtns = document.querySelectorAll('[data-tp-btn]');
-    const allWires = document.querySelectorAll('.sch-wire, .sch-wire-rail');
-
     function syncControlsFromState() {
-      stageBtns.forEach(btn => {
-        const isAct = btn.dataset.stage === state.activeStage;
-        btn.classList.toggle('is-active', isAct);
-        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
-        btn.setAttribute('tabindex', isAct ? '0' : '-1');
+      document.querySelectorAll('.stage-tabs .lumi-chip').forEach(btn => {
+        const active = btn.dataset.stage === state.stage;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.setAttribute('tabindex', active ? '0' : '-1');
       });
     }
 
     function updateViz() {
-      // 1. Update SVG viewBox for smooth stage zoom
-      const targetVb = STAGE_VIEWBOX[state.activeStage] || STAGE_VIEWBOX.all;
-      svgEl.setAttribute('viewBox', targetVb);
+      const stage = state.stage;
+      const item = ITEMS[state.selectedId] || ITEMS.MOD1;
 
-      // 2. Highlight active component / TP
-      const item = ITEMS_DATA[state.selectedKey] || ITEMS_DATA.ESP32_TX;
+      // Actualizar zonas de etapa
+      ['jsn_probe', 'amp_tl082', 'env_esp32'].forEach(zKey => {
+        const rect = document.getElementById(`zone-${zKey}`);
+        if (!rect) return;
+        rect.classList.toggle('is-dimmed', stage !== 'all' && stage !== zKey);
+        rect.classList.toggle('is-focused', stage === zKey);
+      });
+
+      // Actualizar nodos de componentes
+      document.querySelectorAll('.comp-node').forEach(node => {
+        const id = node.dataset.id;
+        const st = node.dataset.stage;
+        node.classList.toggle('is-selected', id === state.selectedId);
+        node.classList.toggle('is-dimmed', stage !== 'all' && st !== stage);
+      });
+
+      // Actualizar puntos de prueba
+      document.querySelectorAll('.tp-badge').forEach(tp => {
+        const id = tp.dataset.id;
+        const st = tp.dataset.stage;
+        tp.classList.toggle('is-selected', id === state.selectedId);
+        tp.classList.toggle('is-dimmed', stage !== 'all' && st !== stage);
+      });
+
+      // Resaltar nets conectados al componente seleccionado
       const activeNets = new Set(item.nets || []);
-
-      compGroups.forEach(g => {
-        g.classList.toggle('is-selected', g.dataset.comp === state.selectedKey);
+      document.querySelectorAll('[data-net]').forEach(el => {
+        const netName = el.dataset.net;
+        const isHi = activeNets.has(netName);
+        el.classList.toggle('is-highlighted', isHi);
+        el.classList.toggle('is-dimmed', !isHi && stage !== 'all');
+        if (el.hasAttribute('marker-end')) {
+          el.setAttribute('marker-end', isHi ? 'url(#lumi-caret-primary)' : 'url(#lumi-caret)');
+        }
       });
 
-      tpGroups.forEach(g => {
-        g.classList.toggle('is-selected', g.dataset.tp === state.selectedKey);
-      });
-
-      tpStripBtns.forEach(btn => {
-        const isSel = btn.dataset.tpBtn === state.selectedKey;
-        btn.classList.toggle('is-selected', isSel);
-        btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
-      });
-
-      // 3. Highlight connected electrical nets
-      allWires.forEach(w => {
-        const net = w.dataset.net;
-        const hit = activeNets.has(net);
-        w.classList.toggle('is-highlighted', hit);
-        w.classList.toggle('is-dimmed', activeNets.size > 0 && !hit);
-      });
-
-      // 4. Update Engineering Spec Card via safe textContent
-      document.getElementById('insp-title').textContent = item.title;
+      // Actualizar tarjeta de inspección (Trusted Types safe: textContent)
+      document.getElementById('insp-designator').textContent = item.designator;
       document.getElementById('insp-part').textContent = item.partNumber;
-      document.getElementById('insp-stage').textContent = STAGE_LABELS[item.stage] || item.stage;
+      document.getElementById('insp-stage').textContent = item.stageLabel;
       document.getElementById('insp-value').textContent = item.value;
       document.getElementById('insp-pins').textContent = item.pins;
+      document.getElementById('insp-nets').textContent = item.netsLabel;
       document.getElementById('insp-role').textContent = item.role;
-      document.getElementById('insp-tip').textContent = item.tip;
+      document.getElementById('insp-scope').textContent = item.scopeReading;
     }
 
-    // Stage Filter Tabs + Roving Tabindex
-    stageBtns.forEach((btn, idx) => {
+    function saveUserState() {
+      if (window.pageVault?.save) {
+        window.pageVault.save('viz.state', { stage: state.stage, selectedId: state.selectedId }).catch(() => {});
+      }
+    }
+
+    function applySavedState(raw) {
+      if (typeof raw === 'string') {
+        try { raw = JSON.parse(raw); } catch (_) { return false; }
+      }
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+      if (typeof raw.stage === 'string' && ['all', 'jsn_probe', 'amp_tl082', 'env_esp32'].includes(raw.stage)) {
+        state.stage = raw.stage;
+      }
+      if (typeof raw.selectedId === 'string' && ITEMS[raw.selectedId]) {
+        state.selectedId = raw.selectedId;
+      }
+      syncControlsFromState();
+      updateViz();
+      return true;
+    }
+
+    // Eventos de pestañas de etapa
+    const stageButtons = Array.from(document.querySelectorAll('.stage-tabs .lumi-chip'));
+    stageButtons.forEach((btn, idx) => {
       btn.addEventListener('click', () => {
-        state.activeStage = btn.dataset.stage;
+        state.stage = btn.dataset.stage;
+        if (state.stage !== 'all') {
+          const currentItem = ITEMS[state.selectedId];
+          if (currentItem && currentItem.stageKey !== state.stage) {
+            const firstMatch = Object.keys(ITEMS).find(k => ITEMS[k].stageKey === state.stage);
+            if (firstMatch) state.selectedId = firstMatch;
+          }
+        }
         syncControlsFromState();
         updateViz();
         saveUserState();
@@ -3315,66 +3173,32 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       btn.addEventListener('keydown', (e) => {
         if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
         e.preventDefault();
-        const dir = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
-        const next = stageBtns[(idx + dir + stageBtns.length) % stageBtns.length];
-        next.focus();
-        next.click();
+        const dir = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : stageButtons.length - 1;
+        const nextBtn = stageButtons[(idx + dir) % stageButtons.length];
+        nextBtn.focus();
+        nextBtn.click();
       });
     });
 
-    // Clickable Components on Schematic
-    compGroups.forEach(g => {
-      g.addEventListener('click', () => {
-        state.selectedKey = g.dataset.comp;
+    // Eventos de selección de componentes y puntos de prueba
+    document.querySelectorAll('.comp-node, .tp-badge').forEach(el => {
+      const selectHandler = () => {
+        const id = el.dataset.id;
+        if (!ITEMS[id]) return;
+        state.selectedId = id;
         updateViz();
         saveUserState();
+      };
+      el.addEventListener('click', selectHandler);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectHandler();
+        }
       });
     });
 
-    // Clickable Test Points on Schematic
-    tpGroups.forEach(g => {
-      g.addEventListener('click', () => {
-        state.selectedKey = g.dataset.tp;
-        updateViz();
-        saveUserState();
-      });
-    });
-
-    // Clickable Test Points in Bottom Strip
-    tpStripBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.selectedKey = btn.dataset.tpBtn;
-        updateViz();
-        saveUserState();
-      });
-    });
-
-    // Stateful Persistence (window.pageVault)
-    function applySavedState(raw) {
-      if (typeof raw === 'string') {
-        try { raw = JSON.parse(raw); } catch (_) { return false; }
-      }
-      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
-      if (typeof raw.activeStage === 'string' && STAGE_VIEWBOX[raw.activeStage]) {
-        state.activeStage = raw.activeStage;
-      }
-      if (typeof raw.selectedKey === 'string' && ITEMS_DATA[raw.selectedKey]) {
-        state.selectedKey = raw.selectedKey;
-      }
-      syncControlsFromState();
-      updateViz();
-      return true;
-    }
-
-    function saveUserState() {
-      if (window.pageVault?.save) {
-        window.pageVault.save('viz.state', {
-          activeStage: state.activeStage,
-          selectedKey: state.selectedKey
-        }).catch(() => {});
-      }
-    }
-
+    // Hidratación inicial con pageVault
     (async function hydrateState() {
       if (!window.pageVault) {
         syncControlsFromState();
@@ -3394,7 +3218,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       updateViz();
     })();
 
-    // Theme & Auto-Resize Sync
+    // Tema y auto-redimensionamiento del iframe
     const applyTheme = t => {
       document.documentElement.setAttribute('data-theme', t);
       if (typeof updateViz === 'function') updateViz();
